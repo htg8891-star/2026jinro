@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <title>꿈길 추첨함</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: "맑은 고딕", "Malgun Gothic", system-ui, sans-serif;
+  color: #28323c;
+  background: #fff9f2;
+  --ink: #28323c;
+  --dark: #203a30;
+  --quiet: #58675e;
+  --green: #176047;
+  --green-hover: #104d38;
+  --mint: #ddf2e8;
+  --lavender: #e9e2fa;
+  --peach: #ffe2d2;
+  --blue: #ddeeff;
+  --line: #e8e4db;
+  --white: #fffefa;
+  --shadow: 0 3px 5px rgba(64, 48, 33, 0.025), 0 13px 30px rgba(64, 48, 33, 0.035);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.52; }
+body:fullscreen { overflow: auto; }
+html:fullscreen { overflow: auto; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button, a, summary, input, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible,
+textarea:focus-visible, .table-scroll:focus-visible {
+  outline: 3px solid #7050aa;
+  outline-offset: 3px;
+}
+h1, h2, p, dl { margin: 0; }
+h1, h2, .brand, .btn, .room, .stepper { word-break: keep-all; }
+dd { margin: 0; }
+a { color: inherit; }
+.shell { width: min(100% - 80px, 1240px); margin-inline: auto; }
+.topbar { background: #fffdf8; border-bottom: 1px solid #eae2d7; position: relative; z-index: 3; }
+.topbar-inner { min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--dark);
+  text-decoration: none; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.065em;
+}
+.brand-mark {
+  display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px;
+  background: var(--green); color: #fff; box-shadow: 0 2px 5px #174e3824;
+}
+.brand-mark .icon { transform: rotate(-17deg); font-size: 20px; }
+.utilities { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.tool-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 39px; padding: 6px 11px; border: 1px solid transparent;
+  background: transparent; border-radius: 10px; color: #42534a; font-size: 0.86rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.tool-button:is(:hover,[aria-pressed="true"]), .sound-menu[open] > summary { background: #edf4ed; color: var(--green); }
+.tool-button:disabled { opacity: .46; }
+.tool-button .icon { font-size: 16px; }
+.sound-menu { position: relative; margin-left: 5px; }
+.sound-menu summary { list-style: none; }
+.sound-menu summary::-webkit-details-marker, .manager summary::-webkit-details-marker { display: none; }
+.sound-popover {
+  position: absolute; top: calc(100% + 7px); right: 0; z-index: 5;
+  display: grid; gap: 10px; width: min(244px, 85vw); padding: 15px;
+  border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: 0 12px 34px #2b2e2a25;
+}
+.volume-label { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; font-weight: 700; }
+.volume-label output { color: var(--green); font-variant-numeric: tabular-nums; }
+.sound-popover input { width: 100%; accent-color: var(--green); margin: 0; }
+.sound-buttons { display: flex; gap: 7px; }
+.sound-buttons .btn { flex: 1; padding-inline: 6px; white-space: nowrap; }
+.sound-buttons [aria-pressed="true"] { background: var(--mint); }
+.chevron {
+  display: inline-block; width: .48em; height: .48em; border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg);
+}
+details[open] > summary .chevron { transform: translateY(2px) rotate(225deg); }
+
+.icon { display: inline-block; position: relative; flex: none; width: 1em; height: 1em; font-style: normal; }
+.icon::before, .icon::after { position: absolute; }
+.icon-ticket::before { content: ""; inset: 17% 0; border: 1.5px solid; border-radius: 3px; }
+.icon-ticket::after { content: ""; inset: 28% 33% 28% auto; border-right: 1.5px dotted; }
+.icon-calendar::before { content: ""; inset: 16% 5% 4%; border: 1.5px solid; border-radius: 3px; }
+.icon-calendar::after { content: ""; top: 42%; left: 10%; width: 80%; border-top: 1.5px solid; }
+.icon-swap::before { content: "⇄"; line-height: .9em; inset: 0; font-size: 1.15em; font-weight: 800; }
+.icon-text::before { content: "가"; line-height: 1; inset: 0; font-size: 1em; font-weight: 800; }
+.icon-screen::before { content: ""; inset: 10%; border: 1.5px dashed; border-radius: 2px; }
+.icon-screen::after { content: ""; inset: 35%; border: 1px solid; border-radius: 1px; }
+.icon-sound::before { content: ""; inset: 15% 37% 15% 3%; background: currentColor; clip-path: polygon(0 33%, 37% 33%, 100% 0, 100% 100%, 37% 67%, 0 67%); }
+.icon-sound::after { content: ""; inset: 20% 4% 20% 39%; border: 1.5px solid transparent; border-right-color: currentColor; border-radius: 50%; }
+.icon-folder::before { content: ""; inset: 28% 2% 12%; border: 1.5px solid; border-radius: 3px; }
+.icon-folder::after { content: ""; inset: 14% 48% 61% 2%; border: 1.5px solid; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.icon-play::before { content: ""; inset: 6% 6% 6% 9%; background: currentColor; clip-path: polygon(8% 5%, 95% 50%, 8% 95%); }
+.icon-download::before { content: ""; inset: 60% 5% 5%; border: 1.5px solid; border-top: 0; border-radius: 0 0 3px 3px; }
+.icon-download::after { content: "↓"; inset: 0; text-align: center; font-weight: 800; line-height: .74; }
+
+.dashboard { padding-block: 25px 0; }
+.practice-banner {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px;
+  margin-bottom: 14px; background: #f2eafd; border: 1px solid #e3d4f5; color: #583482; border-radius: 12px;
+  font-size: .92rem;
+}
+.hero {
+  position: relative; display: flex; align-items: center; isolation: isolate; overflow: hidden;
+  min-height: 226px; padding: 31px clamp(25px, 4vw, 55px); border: 1px solid #cde7d8; border-radius: 26px;
+  color: #153b2b; background: linear-gradient(111deg, #e6f5eb 0%, #ddf2e8 54%, #d2eddf 100%);
+}
+.hero-copy { z-index: 1; position: relative; }
+.event { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #315f4c; font-size: .89rem; font-weight: 750; }
+.event .divider { display: inline-block; width: 1px; height: 13px; background: #91b6a4; margin-inline: 3px; }
+.event .icon { font-size: 18px; }
+.hero h1 { margin: 3px 0 9px; font-size: clamp(2.9rem, 4.6vw, 4.4rem); line-height: 1.13; font-weight: 800; letter-spacing: -.075em; }
+.hero-copy > p:last-child { color: #3b5a4b; font-size: 1.02rem; letter-spacing: -.027em; word-break: keep-all; }
+.hero-art { width: 332px; height: 214px; position: absolute; top: 50%; right: 7%; transform: translateY(-50%); }
+.art-orbit {
+  position: absolute; inset: 18px 23px 11px; border: 1px dashed #68ad8c83; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 54%, #ebf8eea8 15%, #f2fbf44a 62%, transparent 75%);
+}
+.art-orbit::after { content: ""; position: absolute; inset: 12px 16px; border-radius: 50%; border: 1px solid #eff9f2; }
+.art-spark, .art-dot { position: absolute; color: #4a8767; }
+.spark-left { top: 64px; left: 42px; font-size: 22px; }
+.spark-right { top: 57px; right: 31px; font-size: 24px; }
+.spark-top { top: 25px; right: 71px; color: #5a8d74; font-size: 20px; }
+.art-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.dot-a { top: 41px; left: 85px; }
+.dot-b { top: 110px; right: 58px; background: #9d83c3; width: 6px; height: 6px; }
+.dot-c { left: 63px; bottom: 38px; background: #86bba0; width: 5px; height: 5px; }
+.ballot-shadow { position: absolute; width: 175px; height: 16px; bottom: 23px; left: 76px; background: #397b5d36; filter: blur(5px); border-radius: 50%; }
+.ballot { position: absolute; width: 162px; height: 169px; left: 85px; top: 19px; }
+.ballot-top {
+  position: absolute; left: 0; right: 0; bottom: 65px; height: 25px; border-radius: 13px 13px 6px 6px;
+  background: linear-gradient(165deg, #4f9c7a, #387959); transform: skewX(-11deg); box-shadow: inset 0 1px 0 #8bc8aa;
+}
+.ballot-top::after { content: ""; position: absolute; left: 23%; right: 23%; top: 8px; height: 8px; border-radius: 6px; background: #173f30; }
+.ballot-tickets { position: absolute; left: 17px; right: 16px; bottom: 75px; height: 90px; overflow: hidden; }
+.art-ticket {
+  position: absolute; display: block; width: 45px; height: 72px; border-radius: 8px; border: 1px solid #18392b22;
+  box-shadow: inset 0 0 0 4px #ffffff55;
+}
+.art-ticket.peach { left: 12px; top: 36px; transform: rotate(-24deg); background: var(--peach); }
+.art-ticket.purple { left: 40px; top: 13px; transform: rotate(-7deg); background: var(--lavender); text-align: center; color: #765a9d; }
+.art-ticket.white { left: 74px; top: 30px; transform: rotate(20deg); background: #fff9f0; }
+.art-ticket span { display: inline-block; margin-top: 13px; font-size: 1rem; }
+.art-ticket b { position: absolute; inset: 39px 7px auto; border-top: 1px dashed #7e6a956d; }
+.ballot-front {
+  position: absolute; inset: auto 0 0; height: 71px; display: grid; place-items: center;
+  border-radius: 5px 5px 14px 14px; border: 1px solid #1c6348;
+  background: linear-gradient(160deg, #2b7c5b, #1b6047 78%);
+  box-shadow: inset 0 2px 0 #78b29480, inset -13px 0 #10472e2a, 1px 7px 14px #2754432e;
+}
+.ballot-label {
+  width: 65px; height: 38px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  color: #286448; background: #dff2e8; border-radius: 8px; border: 1px dashed #86b5a1;
+}
+.ballot-label b { font-size: 1.2rem; font-weight: 500; line-height: 1; }
+.ballot-label span { width: 19px; height: 8px; border-block: 1px solid #518068; }
+
+.stepper {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none;
+  margin: 16px 0; padding: 0; gap: 8px;
+}
+.stepper li {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 50px;
+  padding: 6px 13px; border: 1px solid #eee5da; border-radius: 13px;
+  background: #fffdf9; color: #5c685f; font-size: .88rem; font-weight: 700; line-height: 1.32;
+}
+.stepper .step-number {
+  display: grid; place-items: center; width: 25px; height: 25px; flex: none; border-radius: 50%;
+  font-size: .79rem; line-height: 1; font-variant-numeric: tabular-nums; color: #5e685d; background: #f2eee7;
+}
+.stepper [aria-current="step"] { border-color: #aacdbb; color: #154e36; background: #edf7f0; }
+.stepper [aria-current="step"] .step-number { color: #fff; background: var(--green); }
+.stepper .done .step-number { color: #1a6547; background: var(--mint); }
+.workspace { display: grid; grid-template-columns: minmax(310px, .87fr) minmax(0, 1.55fr); gap: 17px; }
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: var(--shadow); }
+.class-panel, .action-panel { padding: 21px 24px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.panel-head h2 { color: var(--dark); font-size: 1.22rem; letter-spacing: -.055em; font-weight: 800; }
+.class-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin-top: 14px; }
+.room {
+  border: 1px solid #e8e5dc; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; flex-wrap: wrap; gap: 2px 8px; padding: 7px 4px;
+  min-height: 43px; color: #2e4338; background: #fffdf9; transition: background .16s, border-color .16s;
+  font-variant-numeric: tabular-nums;
+}
+.room:hover { background: #f1f8f3; border-color: #bad8c8; }
+.room[aria-pressed="true"] { background: var(--mint); border-color: #82ba9f; box-shadow: inset 0 0 0 1px #b9dfca; color: #174d35; }
+.room strong { font-size: 1.01rem; font-weight: 800; }
+.room span { font-size: .75rem; color: #5c685e; }
+.roster { margin-top: 13px; padding: 11px 13px; border: 1px solid #eae9e0; border-radius: 11px; background: #faf9f3; }
+.roster-heading { display: flex; gap: 7px; align-items: baseline; color: var(--dark); margin-bottom: 7px; }
+.roster-heading strong { font-size: 1.26rem; letter-spacing: -.04em; }
+.roster-heading span { font-size: .86rem; font-weight: 700; }
+.roster-lines { display: grid; gap: 3px; }
+.roster-lines > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 4px; font-size: .87rem; }
+.roster-lines dt { color: var(--quiet); }
+.roster-lines dd { color: var(--dark); font-weight: 750; word-break: keep-all; overflow-wrap: anywhere; }
+.roster .quiet { margin-top: 7px; }
+.quiet { color: var(--quiet); font-size: .84rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.action-panel { position: relative; display: flex; flex-direction: column; }
+.phase-top { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 11px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; border-radius: 7px; padding: 4px 9px;
+  background: var(--mint); color: #18523a; font-size: .79rem; font-weight: 800; line-height: 1.35; white-space: nowrap;
+}
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: #3b8765; }
+.pill.second { color: #573481; background: var(--lavender); }
+.pill.second i { background: #865daa; }
+.pill.neutral { color: #526157; background: #f2f1e9; }
+.phase-context { color: #55695c; font-size: .85rem; font-weight: 750; }
+.phase-copy { padding: 10px 0 15px; }
+.phase-copy h2 { color: var(--dark); font-size: clamp(1.48rem, 2.52vw, 2.2rem); letter-spacing: -.065em; line-height: 1.2; }
+.phase-copy p { margin-top: 7px; color: #506155; font-size: .94rem; word-break: keep-all; }
+.phase-operations { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+  min-height: 43px; padding: 8px 15px; border: 1px solid transparent; border-radius: 10px;
+  font-size: .92rem; line-height: 1.28; font-weight: 800; transition: background .15s, border-color .15s, transform .15s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.primary {
+  justify-content: flex-start; min-height: 51px; width: min(100%, 312px); padding: 10px 15px;
+  color: white; background: var(--green); box-shadow: 0 3px 8px #185f4827; font-size: 1.02rem;
+}
+.btn.primary:hover:not(:disabled) { background: var(--green-hover); }
+.btn.primary:disabled { background: #e6ece5; color: #59695d; box-shadow: none; }
+.btn .button-arrow { margin-inline-start: auto; font-size: 1.15em; line-height: .92; }
+.btn.soft { border-color: #dedfd5; background: #fffdf8; color: #30493d; }
+.btn.soft:hover:not(:disabled) { background: #edf4ed; border-color: #c2d8cb; }
+.btn.small { min-height: 38px; padding: 5px 10px; font-size: .82rem; }
+.btn.danger { color: white; background: #a13439; }
+.btn.danger:hover:not(:disabled) { background: #81252a; }
+.btn.danger:disabled { color: #7b5352; background: #f4e1df; }
+.btn.danger-soft { color: #9b3034; background: #f9e9e5; border-color: #eed4d0; }
+.btn.danger-soft:hover { background: #f6dcd7; }
+.files {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px;
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid #eeebe2;
+}
+.text-button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 0;
+  border: 0; background: transparent; color: #265742; font-size: .85rem; font-weight: 750; text-align: left;
+}
+.text-button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+.text-button:disabled { opacity: .65; }
+.ready-line { display: flex; align-items: baseline; gap: 6px; color: var(--quiet); font-size: .8rem; }
+.ready-dot { width: 7px; height: 7px; background: #858f85; border-radius: 50%; align-self: center; flex: none; }
+.ready-dot.ready { background: #358762; }
+.ready-dot.error { background: #a13e43; }
+.notice {
+  margin-top: 9px; padding: 7px 10px; border-radius: 8px; background: #ecf5ee; color: #21523b;
+  font-size: .87rem; word-break: keep-all; overflow-wrap: anywhere;
+}
+.notice:empty { position: absolute; padding: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.notice.error { color: #892b31; background: #fff0eb; }
+.memory-note {
+  display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 17px; padding: 10px 14px;
+  border: 1px solid #efe4d2; border-radius: 11px; background: #fff5e5; color: #5e5240;
+  font-size: .83rem; word-break: keep-all;
+}
+.memory-note > span {
+  flex: none; display: grid; width: 16px; height: 16px; place-items: center; margin-top: 2px;
+  border: 1px solid #8e795e; border-radius: 50%; font-size: .68rem; line-height: 1; font-weight: 800;
+}
+
+.reveal {
+  min-height: 177px; margin: 9px 0 12px; text-align: center; padding: 11px 13px 8px;
+  border: 1px solid #cfe2d6; border-radius: 13px; background: #e8f5ed;
+}
+.action-panel:has(.pill.second) .reveal { background: #f2edfb; border-color: #e0d7f4; }
+.reveal-title { font-size: 1.07rem; font-weight: 800; color: #234437; }
+.countdown { color: #195a3e; font-size: 4.35rem; font-variant-numeric: tabular-nums; line-height: 1.36; font-weight: 800; }
+.reveal-progress { margin-top: 3px; color: #425c4e; font-size: .83rem; }
+.reveal-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 7px 0; }
+.reveal-ticket {
+  display: flex; align-items: baseline; gap: 4px 8px; padding: 5px 7px; text-align: left;
+  border: 1px dashed #a5c9b5; border-radius: 7px; color: #24483a; background: #fffefa;
+  animation: show-ticket .42s ease-out both; line-height: 1.35;
+}
+.reveal-ticket strong { flex: none; font-size: .88rem; }
+.reveal-ticket span { font-size: .9rem; font-weight: 750; word-break: keep-all; }
+@keyframes show-ticket {
+  from { opacity: .42; transform: perspective(380px) rotateY(-37deg) translateY(3px); }
+  to { opacity: 1; transform: perspective(380px) rotateY(0deg) translateY(0); }
+}
+#skip { margin-inline-start: auto; }
+body[data-compact="true"] .hero { min-height: 133px; padding-block: 16px; }
+body[data-compact="true"] .hero h1 { font-size: clamp(2.05rem, 3.35vw, 3.04rem); margin-block: 2px 5px; }
+body[data-compact="true"] .hero-art { transform: translateY(-50%) scale(.64); transform-origin: center; }
+body[data-compact="true"] .roster { margin-top: 8px; }
+
+.results-grid { display: grid; grid-template-columns: minmax(0,1.13fr) minmax(0,.87fr); gap: 17px; align-items: start; }
+.results-grid:has(.student-panel[hidden]) { grid-template-columns: 1fr; }
+.results-grid:has(.student-panel[hidden]) .counts-table { max-width: 100%; }
+.table-head { min-height: 68px; padding: 13px 20px 11px; border-bottom: 1px solid #ede9df; }
+.table-head .quiet { margin-top: 3px; }
+.table-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.table-notice:not(:empty) { margin: 6px 12px; }
+.table-scroll { max-height: clamp(320px, 57vh, 650px); overflow: auto; border-radius: 0 0 20px 20px; }
+.table-scroll:focus-visible { outline-offset: -4px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+th, td { vertical-align: middle; }
+thead th {
+  background: #f9f7ee; color: #43554a; font-size: .85rem; font-weight: 800; padding: 9px 10px;
+  border-bottom: 1px solid #eeeae0; line-height: 1.35;
+}
+.student-table thead th { position: sticky; z-index: 1; top: 0; }
+.student-table th:first-child, .student-table td:first-child, .counts-table th:first-child { padding-inline-start: 20px; }
+.student-table thead th:nth-child(2) { background: #e9f5ed; }
+.student-table thead th:nth-child(3) { background: #f0ebf9; }
+tbody td, tbody th { padding: 9px 10px; border-bottom: 1px solid #efede5; font-size: .96rem; font-weight: 700; }
+tbody tr:last-child :is(th, td) { border-bottom: 0; }
+tbody tr:nth-child(even) { background: #fcfaf5; }
+.student-table td { word-break: keep-all; overflow-wrap: anywhere; }
+.student-table td:first-child { color: #254b3a; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.student-table td:nth-child(2), .student-table td:nth-child(3) { width: 39%; }
+.unassigned { color: #687069; font-size: .86em; font-weight: 500; }
+.program-cell { display: flex; align-items: baseline; gap: 8px; }
+.program-dot {
+  width: 10px; height: 10px; flex: none; background: #aba2c5; border-radius: 3px; border: 1px solid #00000015;
+}
+.program-dot.p1, .program-dot.p5 { background: #91cbb1; }
+.program-dot.p2, .program-dot.p8 { background: #f4b9a0; }
+.program-dot.p3, .program-dot.p7 { background: #baa4df; }
+.program-dot.p4, .program-dot.p9 { background: #a6c8e9; }
+.program-dot.p6 { background: #efca8e; }
+.counts-table th:first-child { word-break: keep-all; }
+.counts-table td, .counts-table thead th:not(:first-child) { width: 19%; text-align: center; }
+.count-tag { display: inline-block; min-width: 46px; border-radius: 6px; background: #ebf6ef; padding: 2px 6px; color: #23593e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.counts-table td:nth-child(3) .count-tag { color: #583683; background: #f1eafa; }
+.counts-table .pending { color: #6b7369 !important; background: #f2f0e9 !important; }
+.counts-note { padding: 10px 20px; border-top: 1px solid #efede5; }
+.manager {
+  margin-top: 20px; padding: 0 15px; border: 1px solid #eee4d8; border-radius: 11px; background: #fffdf8;
+}
+.manager summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  padding: 9px 0; list-style: none; color: #68574c; font-size: .87rem; font-weight: 750; cursor: pointer;
+}
+.manager-main { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 2px 0 13px; }
+.manager-main p { color: #69554e; font-size: .87rem; }
+.manager-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.footer {
+  display: flex; justify-content: space-between; gap: 5px 14px; flex-wrap: wrap;
+  padding: 13px 1px 19px; color: #687065; font-size: .77rem;
+}
+.footer span:first-child { color: #50675a; font-weight: 800; }
+
+dialog {
+  width: min(100% - 30px, 520px); border: 1px solid #e8e0d4; border-radius: 19px; padding: 22px;
+  color: var(--ink); background: var(--white); box-shadow: 0 24px 90px #152f2850;
+}
+dialog::backdrop { background: #25332d70; }
+dialog h2 { font-size: 1.42rem; letter-spacing: -.056em; color: var(--dark); margin-bottom: 6px; }
+dialog p { margin-bottom: 9px; }
+dialog label { display: block; font-size: .91rem; font-weight: 750; margin: 11px 0 4px; }
+dialog input, dialog textarea { width: 100%; border: 1px solid #cacdc3; border-radius: 8px; padding: 8px 9px; color: var(--ink); background: #fff; }
+dialog textarea { resize: vertical; }
+.dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin-top: 12px; }
+
+@media (min-width: 1570px) {
+  :root { font-size: 17.5px; }
+  .shell { width: min(100% - 100px, 1400px); }
+  .hero { min-height: 251px; }
+  .hero-art { right: 9%; transform: translateY(-50%) scale(1.09); }
+}
+@media (max-width: 950px) {
+  .shell { width: calc(100% - 36px); }
+  .hero-art { right: 1.5%; transform-origin: right center; transform: translateY(-50%) scale(.83); }
+  .class-panel, .action-panel { padding-inline: 17px; }
+  .workspace { grid-template-columns: minmax(255px, .86fr) minmax(0, 1.15fr); gap: 12px; }
+  .results-grid { gap: 12px; }
+  .table-head { padding-inline: 12px; }
+  .student-table th:first-child, .student-table td:first-child, .counts-table th:first-child { padding-inline-start: 12px; }
+}
+@media (max-width: 690px) {
+  .shell { width: calc(100% - 24px); }
+  .topbar-inner { min-height: 57px; flex-wrap: wrap; gap: 6px; padding-block: 7px; }
+  .utilities { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .tool-button { width: 100%; min-height: 33px; padding: 4px 3px; gap: 4px; font-size: .75rem; white-space: normal; }
+  .sound-menu { margin-left: 0; }
+  .dashboard { padding-top: 14px; }
+  .hero { min-height: 177px; padding: 22px 16px; border-radius: 18px; }
+  .hero h1 { font-size: clamp(2.35rem, 8.3vw, 3.4rem); }
+  .hero-copy { max-width: 76%; }
+  .hero-copy > p:last-child { max-width: calc(100vw - 151px); font-size: .91rem; }
+  .event { font-size: .77rem; gap: 5px; }
+  .event .divider { margin: 0; }
+  .event .icon { font-size: 14px; }
+  .hero-art { right: 0; transform: translateY(-48%) scale(.46); }
+  body[data-compact="true"] .hero-art { transform-origin: right center; transform: translateY(-48%) scale(.4); }
+  .stepper { gap: 4px; margin-block: 11px; }
+  .stepper li { padding: 5px 3px; min-height: 51px; flex-direction: column; justify-content: center; gap: 3px; text-align: center; font-size: .71rem; border-radius: 8px; }
+  .stepper .step-number { width: 19px; height: 19px; font-size: .69rem; }
+  .workspace, .results-grid { grid-template-columns: minmax(0, 1fr); }
+  .class-panel, .action-panel { padding: 15px; }
+  .roster { padding: 8px 10px; }
+  .panel { border-radius: 14px; }
+  .table-scroll { border-radius: 0 0 14px 14px; }
+  .results-grid:has(.student-panel[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .reveal-ticket { flex-wrap: wrap; }
+  .memory-note { margin-block: 10px 12px; }
+  .table-head { min-height: 59px; }
+}
+@media (max-width: 380px) {
+  .hero-copy { max-width: 82%; }
+  .hero-art { opacity: .58; right: -8px; }
+  .utilities .icon { display: none; }
+  .student-table td { font-size: .85rem; padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+html[data-large="true"] { font-size: 118%; }
+@media print {
+  @page { margin: 13mm; }
+  :root, html[data-large="true"] { background: white; font-size: 11pt; color: black; }
+  .shell { width: 100%; }
+  .dashboard { padding: 0; }
+  .topbar, .hero-art, .stepper, .workspace, .memory-note, .table-tools, .table-notice,
+  .manager, .footer, dialog, .program-dot { display: none !important; }
+  .hero, body[data-compact="true"] .hero { min-height: 0; padding: 0 0 10px; background: none; border: 0; border-radius: 0; }
+  .hero h1, body[data-compact="true"] .hero h1 { font-size: 1.65rem; }
+  .hero-copy > p:last-child { display: none; }
+  .practice-banner { padding: 0; border: 0; }
+  .practice-banner span { display: none; }
+  .results-grid { display: block; }
+  .panel { box-shadow: none; border: 0; border-radius: 0; }
+  .counts-panel { margin-top: 12pt; break-inside: avoid; }
+  .table-head { min-height: 0; padding: 0 0 4px; }
+  .table-scroll { max-height: none; overflow: visible; }
+  thead tr { break-inside: avoid; }
+  th, td { padding-block: 4px !important; }
+  .student-table thead th { position: static; }
+  tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i class="icon icon-ticket"></i></span> 꿈길 추첨함</a>
+      <div class="utilities" aria-label="화면 및 소리 설정">
+        <button class="tool-button" id="mode" type="button" aria-pressed="false"><i class="icon icon-swap" aria-hidden="true"></i><span>연습 모드</span></button>
+        <button class="tool-button" id="zoom" type="button" aria-pressed="false"><i class="icon icon-text" aria-hidden="true"></i><span>글자 확대</span></button>
+        <button class="tool-button" id="fullscreen" type="button" aria-pressed="false"><i class="icon icon-screen" aria-hidden="true"></i><span id="fullscreen-label">전체화면</span></button>
+        <details class="sound-menu" id="sound-menu">
+          <summary class="tool-button"><i class="icon icon-sound" aria-hidden="true"></i><span id="sound-label">소리</span><b class="chevron" aria-hidden="true"></b></summary>
+          <div class="sound-popover">
+            <label class="volume-label" for="volume">음량 <output id="volume-value" for="volume">32%</output></label>
+            <input id="volume" type="range" min="0" max="100" value="32">
+            <div class="sound-buttons">
+              <button id="mute" class="btn small soft" type="button" aria-pressed="false">음소거</button>
+              <button id="test-sound" class="btn small soft" type="button">소리 시험</button>
+            </div>
+            <p id="sound-feedback" class="quiet" role="status" hidden></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell dashboard" id="main">
+    <div class="practice-banner" id="practice" hidden><strong>연습 모드</strong><span>화면과 다운로드에 연습 결과로 표시됩니다.</span></div>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="event"><i class="icon icon-calendar" aria-hidden="true"></i><time datetime="2026-12-21">2026년 12월 21일</time><span class="divider" aria-hidden="true"></span><span>1학년 진로체험</span></p>
+        <h1 id="title">꿈길 추첨함</h1>
+        <p>정원과 체험 중복 제한을 적용한 무작위 추첨</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit"></div>
+        <span class="art-spark spark-left">✦</span><span class="art-spark spark-right">✦</span><span class="art-spark spark-top">✧</span>
+        <i class="art-dot dot-a"></i><i class="art-dot dot-b"></i><i class="art-dot dot-c"></i>
+        <div class="ballot-shadow"></div>
+        <div class="ballot">
+          <div class="ballot-top"></div>
+          <div class="ballot-tickets">
+            <div class="art-ticket peach"></div>
+            <div class="art-ticket purple"><span>✦</span><b></b></div>
+            <div class="art-ticket white"><b></b></div>
+          </div>
+          <div class="ballot-front"><div class="ballot-label"><b>✧</b><span></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <ol class="stepper" aria-label="추첨 진행 단계" id="steps">
+      <li data-step="0" aria-current="step"><span class="step-number" aria-hidden="true">1</span><span>학급 확인</span></li>
+      <li data-step="1"><span class="step-number" aria-hidden="true">2</span><span>1차 추첨</span></li>
+      <li data-step="2"><span class="step-number" aria-hidden="true">3</span><span>2차 추첨</span></li>
+      <li data-step="3"><span class="step-number" aria-hidden="true">4</span><span>엑셀 다운로드</span></li>
+    </ol>
+
+    <div class="workspace">
+      <section class="panel class-panel" aria-labelledby="class-title">
+        <div class="panel-head">
+          <h2 id="class-title">학급 선택</h2>
+          <span id="class-lock" class="pill neutral" hidden>학급 고정</span>
+        </div>
+        <div class="class-grid" id="class-grid" role="group" aria-label="1학년 학급 선택"></div>
+        <div class="roster" id="roster" hidden>
+          <div id="roster-heading" class="roster-heading"><strong id="room-name"></strong><span id="room-size"></span></div>
+          <dl class="roster-lines">
+            <div><dt>실제 번호</dt><dd id="numbers"></dd></div>
+            <div id="gap-line" hidden><dt>결번</dt><dd id="gaps"></dd></div>
+            <div><dt>4명 상한</dt><dd id="exceptions"></dd></div>
+          </dl>
+          <p id="roster-note" class="quiet"></p>
+        </div>
+      </section>
+
+      <section class="panel action-panel" id="action" aria-labelledby="phase-title">
+        <div class="phase-top">
+          <span class="pill" id="phase-badge"><i aria-hidden="true"></i><span id="phase-label">1차 추첨</span></span>
+          <span class="phase-context" id="phase-context"></span>
+        </div>
+        <div class="phase-copy" id="phase-copy">
+          <h2 id="phase-title" tabindex="-1">학급을 선택해 주세요</h2>
+          <p id="phase-description">학급을 고르면 학생 번호와 프로그램 상한을 확인할 수 있습니다.</p>
+        </div>
+        <div id="reveal" class="reveal" hidden>
+          <div id="reveal-title" class="reveal-title" tabindex="-1"></div>
+          <div id="countdown" class="countdown" aria-hidden="true"></div>
+          <div id="reveal-cards" class="reveal-cards" hidden></div>
+          <div id="reveal-progress" class="reveal-progress"></div>
+        </div>
+        <div id="phase-operations" class="phase-operations">
+          <button class="btn primary" id="draw" type="button" disabled><i class="icon icon-play" aria-hidden="true"></i><span id="draw-label">1차 추첨 시작</span><span class="button-arrow" aria-hidden="true">→</span></button>
+          <button class="btn primary" id="xlsx" type="button" disabled hidden><i class="icon icon-download" aria-hidden="true"></i>엑셀 다운로드<span class="button-arrow" aria-hidden="true">→</span></button>
+          <button class="btn soft" id="skip" type="button" disabled hidden>연출 건너뛰기 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="files">
+          <button type="button" id="load" class="text-button"><i class="icon icon-folder" aria-hidden="true"></i>백업 불러오기</button>
+          <input type="file" id="backup-input" accept=".json,application/json" hidden>
+          <button type="button" id="backup" class="text-button" hidden><i class="icon icon-download" aria-hidden="true"></i>복구용 백업 다운로드</button>
+          <div class="ready-line"><span class="ready-dot" id="ready-dot" aria-hidden="true"></span><span id="ready-status" role="status">엑셀 생성 확인 중</span></div>
+        </div>
+        <p class="notice" id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </div>
+
+    <aside class="memory-note"><span aria-hidden="true">i</span><p>새로고침하거나 창을 닫으면 결과가 사라집니다. 1차 후에는 백업, 최종 완료 후에는 엑셀을 다운로드할 수 있습니다.</p></aside>
+
+    <div class="results-grid" id="results" hidden>
+      <section class="panel student-panel" id="student-panel" aria-labelledby="student-title" hidden>
+        <div class="panel-head table-head">
+          <div><h2 id="student-title">학생별 결과</h2><p id="student-subtitle" class="quiet"></p></div>
+          <div class="table-tools">
+            <button id="copy" class="btn small soft" type="button">표 복사</button>
+            <button id="print" class="btn small soft" type="button">인쇄</button>
+          </div>
+        </div>
+        <p id="table-notice" class="notice table-notice" role="status"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="학생 번호순 결과표">
+          <table class="student-table">
+            <thead><tr><th scope="col">학생</th><th scope="col">1차 체험</th><th scope="col">2차 체험</th></tr></thead>
+            <tbody id="student-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel counts-panel" aria-labelledby="counts-title">
+        <div class="panel-head table-head">
+          <div><h2 id="counts-title">프로그램별 인원</h2><p class="quiet"><span id="counts-class"></span> · 인원 / 학급 상한</p></div>
+          <span class="pill neutral" id="grade-limit">전체 정원 28명</span>
+        </div>
+        <table class="counts-table">
+          <thead><tr><th scope="col">프로그램</th><th scope="col">1차</th><th scope="col">2차</th></tr></thead>
+          <tbody id="program-rows"></tbody>
+        </table>
+        <p class="quiet counts-note" id="count-summary"></p>
+      </section>
+    </div>
+
+    <details id="manager" class="manager" hidden>
+      <summary>관리: 초기화 <b class="chevron" aria-hidden="true"></b></summary>
+      <div class="manager-main">
+        <p id="manager-message"></p>
+        <div class="manager-actions">
+          <button class="btn small danger-soft" type="button" data-reset="first" hidden>1차만 초기화</button>
+          <button class="btn small danger-soft" type="button" data-reset="second" hidden>2차만 초기화</button>
+          <button class="btn small danger-soft" type="button" data-reset="all" hidden>전부 초기화</button>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer"><span>꿈길 추첨함</span><span>2026학년도 1학년 진로체험</span></footer>
+    <noscript><p class="notice error">JavaScript가 필요합니다. Chrome 또는 Edge에서 JavaScript를 켜고 파일을 다시 열어 주세요.</p></noscript>
+  </main>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-scope">
+    <form id="reset-form">
+      <h2 id="reset-title">추첨 결과 초기화</h2>
+      <p id="reset-scope"></p>
+      <button type="button" id="reset-backup" class="btn small soft"><i class="icon icon-download" aria-hidden="true"></i>복구용 백업 다운로드</button>
+      <p id="reset-status" class="quiet" role="status" hidden></p>
+      <label for="reset-class" id="reset-class-label"></label>
+      <input id="reset-class" type="text" maxlength="3" autocomplete="off" required>
+      <label for="reset-reason">초기화 사유</label>
+      <textarea id="reset-reason" rows="2" maxlength="200" required></textarea>
+      <p class="notice error" id="reset-validation" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn soft" id="reset-cancel" autofocus>취소</button>
+        <button type="button" class="btn danger" id="reset-confirm" disabled>초기화</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title">결과 표 복사</h2>
+    <p>아래 표를 선택해 Ctrl+C로 복사하세요.</p>
+    <textarea id="copy-text" rows="8" readonly aria-label="복사할 결과 표"></textarea>
+    <div class="dialog-actions"><button type="button" id="copy-close" class="btn soft">닫기</button></div>
+  </dialog>
+
+  <script id="embedded-core">
+const Settings = (() => {
+  const programs = Object.freeze([
+    ['P01', 'AI로봇 전문가', 'robot'],
+    ['P02', '바리스타A', 'coffee'],
+    ['P03', '바리스타B', 'coffee'],
+    ['P04', '메타버스 전문가', 'metaverse'],
+    ['P05', '정리수납 전문가', 'organizing'],
+    ['P06', '포토그래퍼', 'photo'],
+    ['P07', '실용음악 트레이너', 'music'],
+    ['P08', '쇼콜라띠에', 'chocolate'],
+    ['P09', '보건인(물리치료사)', 'health']
+  ].map(([id, name, group]) => Object.freeze({ id, name, group })));
+  const programById = new Map(programs.map(program => [program.id, program]));
+  const definitions = [
+    [29, [], ['P02', 'P03'], 29],
+    [29, [28], ['P04'], 28],
+    [28, [], ['P01'], 28],
+    [28, [], ['P05'], 28],
+    [29, [28], ['P06'], 28],
+    [27, [], ['P07'], 27],
+    [27, [6], [], 26],
+    [27, [], ['P08'], 27],
+    [27, [], ['P09'], 27]
+  ];
+  const classes = Object.freeze(definitions.map(([last, gaps, exceptions, expected], index) => {
+    const room = index + 1;
+    const id = `1-${room}`;
+    const numbers = Array.from({ length: last }, (_, i) => i + 1).filter(number => !gaps.includes(number));
+    const roster = Object.freeze(numbers.map(number => Object.freeze({ key: `${id}:${number}`, number })));
+    const caps = Object.fromEntries(programs.map(program => [program.id, exceptions.includes(program.id) ? 4 : 3]));
+    return Object.freeze({
+      id, grade: 1, room, expected, roster,
+      gaps: Object.freeze(gaps), exceptions: Object.freeze(exceptions),
+      caps: Object.freeze(caps), places: Object.values(caps).reduce((total, cap) => total + cap, 0)
+    });
+  }));
+  const classById = new Map(classes.map(entry => [entry.id, entry]));
+  return Object.freeze({
+    date: '2026-12-21', schemaVersion: 1, version: '2026-12-21.1', programLimit: 28,
+    programs, classes,
+    program: id => programById.get(id),
+    courseClass: id => classById.get(id)
+  });
+})();
+
+const Validation = (() => {
+  function require(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function settings() {
+    require(Settings.classes.length === 9 && Settings.programs.length === 9, '학급 또는 프로그램 설정 수가 올바르지 않습니다.');
+    const keys = new Set();
+    let places = 0;
+    for (const classroom of Settings.classes) {
+      require(classroom.roster.length === classroom.expected && classroom.places >= classroom.expected,
+        `${classroom.id} 학급 명단 또는 정원이 올바르지 않습니다.`);
+      places += classroom.places;
+      for (const student of classroom.roster) {
+        require(student.key === `${classroom.id}:${student.number}` && !keys.has(student.key) &&
+          !classroom.gaps.includes(student.number), '학생 키 또는 결번 설정을 확인할 수 없습니다.');
+        keys.add(student.key);
+      }
+    }
+    require(keys.size === 248 && places === 252, '학년 전체 학생 수 또는 학급 상한 합계가 올바르지 않습니다.');
+    for (const program of Settings.programs) {
+      const total = Settings.classes.reduce((sum, classroom) => sum + classroom.caps[program.id], 0);
+      require(total === Settings.programLimit, `${program.name}의 정원 설정 합계가 올바르지 않습니다.`);
+    }
+  }
+
+  function round(classroom, assignments, label) {
+    require(Array.isArray(assignments) && assignments.length === classroom.roster.length,
+      `${label} 배정 인원이 실제 학급 인원과 일치하지 않습니다.`);
+    const rosterByKey = new Map(classroom.roster.map(student => [student.key, student.number]));
+    const byKey = new Map();
+    const counts = Object.fromEntries(Settings.programs.map(program => [program.id, 0]));
+    for (const row of assignments) {
+      require(row && typeof row === 'object' && rosterByKey.has(row.key) && rosterByKey.get(row.key) === row.number,
+        `${label}에 학급 명단에 없는 학생 키 또는 번호가 있습니다.`);
+      require(!byKey.has(row.key), `${label}에 같은 학생이 두 번 배정되었습니다.`);
+      const program = Settings.program(row.program);
+      require(program, `${label}에 알 수 없는 프로그램 ID가 있습니다.`);
+      byKey.set(row.key, row.program);
+      counts[row.program] += 1;
+      require(counts[row.program] <= classroom.caps[row.program],
+        `${label} ${program.name}의 학급 상한을 초과했습니다.`);
+    }
+    for (const key of rosterByKey.keys()) {
+      require(byKey.has(key), `${label}에 빠진 학생이 있습니다.`);
+    }
+    require(Object.values(counts).reduce((total, count) => total + count, 0) === classroom.expected,
+      `${label} 프로그램별 인원 합계가 실제 인원과 일치하지 않습니다.`);
+    return { counts, byKey };
+  }
+
+  function dateIsValid(value) {
+    return typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) &&
+      Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+  }
+
+  function reasonIsValid(reason) {
+    if (typeof reason !== 'string' || reason.length === 0 || reason.length > 200 || reason !== reason.trim()) return false;
+    return Array.from(reason, char => char.codePointAt(0)).every(code =>
+      code === 9 || code === 10 || code === 13 ||
+      (code >= 32 && code <= 0xD7FF) || (code >= 0xE000 && code <= 0xFFFD) || code >= 0x10000);
+  }
+
+  function record(run, mode) {
+    require(run && typeof run === 'object' && !Array.isArray(run), '백업 형식이 올바르지 않습니다.');
+    require(run.schemaVersion === Settings.schemaVersion, '지원하지 않는 백업 형식 버전입니다.');
+    require(run.configVersion === Settings.version, '행사 설정 버전이 다릅니다.');
+    require(run.eventDate === Settings.date, '행사일이 다른 백업입니다.');
+    require((mode === 'live' || mode === 'practice') && run.mode === mode,
+      '현재 모드와 다른 백업입니다. 본추첨·연습 모드를 확인해 주세요.');
+    const classroom = Settings.courseClass(run.classId);
+    require(classroom, '설정에 없는 학급입니다.');
+    require(typeof run.runId === 'string' && /^[0-9a-f]{24}$/.test(run.runId), '실행 ID가 올바르지 않습니다.');
+    require(run.resetReason === null || reasonIsValid(run.resetReason), '초기화 사유가 올바르지 않습니다.');
+    require(run.stage === 1 || run.stage === 2, '확정 단계가 올바르지 않습니다.');
+    require(dateIsValid(run.firstAt), '1차 추첨 시각이 올바르지 않습니다.');
+    const first = round(classroom, run.round1, '1차');
+    if (run.stage === 1) {
+      require(run.round2 === null && run.secondAt === null, '확정 단계와 2차 기록이 일치하지 않습니다.');
+      return { first, second: null };
+    }
+    require(dateIsValid(run.secondAt) && Date.parse(run.secondAt) >= Date.parse(run.firstAt),
+      '2차 추첨 시각이 올바르지 않습니다.');
+    const second = round(classroom, run.round2, '2차');
+    for (const [key, programId] of second.byKey) {
+      require(Settings.program(programId).group !== Settings.program(first.byKey.get(key)).group,
+        `${classroom.id} ${key.split(':')[1]}번 학생에게 같은 체험 그룹이 두 번 배정되었습니다.`);
+    }
+    return { first, second };
+  }
+
+  return Object.freeze({ settings, round, record, reasonIsValid });
+})();
+
+const Lottery = (() => {
+  const uint32Values = 2 ** 32;
+  const word = new Uint32Array(1);
+
+  function integerBelow(limit) {
+    const end = uint32Values - uint32Values % limit;
+    let value;
+    do {
+      crypto.getRandomValues(word);
+      value = word[0];
+    } while (value >= end);
+    return value % limit;
+  }
+
+  function shuffle(iterable) {
+    const list = Array.from(iterable);
+    for (let index = list.length - 1; index > 0; index -= 1) {
+      const swap = integerBelow(index + 1);
+      [list[index], list[swap]] = [list[swap], list[index]];
+    }
+    return list;
+  }
+
+  function newId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(12)),
+      byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  function firstRound(classroom) {
+    const slots = Settings.programs.flatMap(program => Array(classroom.caps[program.id]).fill(program.id));
+    const shuffledSlots = shuffle(slots);
+    return shuffle(classroom.roster).map((student, index) => ({ ...student, program: shuffledSlots[index] }));
+  }
+
+  // Edmonds–Karp. Reverse edges allow earlier paths to be rerouted when a group would otherwise run out of places.
+  function maximumFlow(graph, source, sink) {
+    let total = 0;
+    for (;;) {
+      const parents = new Map([[source, null]]);
+      const queue = [source];
+      for (let i = 0; i < queue.length && !parents.has(sink); i += 1) {
+        for (const edge of graph[queue[i]]) {
+          if (edge.remaining > 0 && !parents.has(edge.to)) {
+            parents.set(edge.to, edge);
+            queue.push(edge.to);
+          }
+        }
+      }
+      if (!parents.has(sink)) return total;
+      let amount = Infinity;
+      for (let at = sink; at !== source; at = parents.get(at).from) {
+        amount = Math.min(amount, parents.get(at).remaining);
+      }
+      for (let at = sink; at !== source; at = parents.get(at).from) {
+        const edge = parents.get(at);
+        edge.remaining -= amount;
+        edge.reverse.remaining += amount;
+      }
+      total += amount;
+    }
+  }
+
+  function secondRound(classroom, first) {
+    const studentsByGroup = new Map();
+    for (const student of first) {
+      const group = Settings.program(student.program).group;
+      if (!studentsByGroup.has(group)) studentsByGroup.set(group, []);
+      studentsByGroup.get(group).push(student);
+    }
+
+    const groups = shuffle(studentsByGroup.keys());
+    const programs = shuffle(Settings.programs);
+    const source = 0;
+    const programStart = groups.length + 1;
+    const sink = programStart + programs.length;
+    const graph = Array.from({ length: sink + 1 }, () => []);
+    function addEdge(from, to, capacity) {
+      const edge = { from, to, remaining: capacity };
+      const reverse = { from: to, to: from, remaining: 0, reverse: edge };
+      edge.reverse = reverse;
+      graph[from].push(edge);
+      graph[to].push(reverse);
+      return edge;
+    }
+
+    const allocations = groups.map((group, index) => {
+      const groupNode = index + 1;
+      const groupSize = studentsByGroup.get(group).length;
+      addEdge(source, groupNode, groupSize);
+      const edges = [];
+      programs.forEach((program, p) => {
+        if (program.group !== group) edges.push([program.id, addEdge(groupNode, programStart + p, groupSize)]);
+      });
+      return edges;
+    });
+    programs.forEach((program, p) => addEdge(programStart + p, sink, classroom.caps[program.id]));
+    if (maximumFlow(graph, source, sink) !== classroom.roster.length) {
+      throw new Error('중복 제한과 정원을 지키며 학급 전원을 배정할 수 없습니다.');
+    }
+
+    return groups.flatMap((group, index) => {
+      const candidates = allocations[index].flatMap(([program, edge]) => Array(edge.reverse.remaining).fill(program));
+      const slots = shuffle(candidates);
+      return shuffle(studentsByGroup.get(group)).map((student, i) => ({
+        key: student.key, number: student.number, program: slots[i]
+      }));
+    });
+  }
+
+  return Object.freeze({ firstRound, secondRound, newId });
+})();
+
+const Records = (() => {
+  const timestamp = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+
+  function koreanTime(iso) {
+    const parts = Object.fromEntries(timestamp.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]));
+    return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second} KST`;
+  }
+
+  function fixedRows(rows) {
+    return Object.freeze(rows.map(({ key, number, program }) => Object.freeze({ key, number, program }))
+      .sort((a, b) => a.number - b.number));
+  }
+
+  function restored(raw, mode) {
+    const checked = Validation.record(raw, mode);
+    const { schemaVersion, configVersion, eventDate, classId, runId, stage, firstAt, secondAt, resetReason } = raw;
+    const run = Object.freeze({
+      schemaVersion, configVersion, eventDate, mode, classId, runId, stage, firstAt, secondAt, resetReason,
+      round1: fixedRows(raw.round1), round2: stage === 2 ? fixedRows(raw.round2) : null
+    });
+    return { run, checked };
+  }
+
+  function draw(session, mode, stage) {
+    const classroom = Settings.courseClass(session.classId);
+    if (stage === 1) {
+      return restored({
+        schemaVersion: Settings.schemaVersion, configVersion: Settings.version, eventDate: Settings.date,
+        mode, classId: classroom.id, runId: session.draftId || Lottery.newId(), stage,
+        firstAt: new Date().toISOString(), secondAt: null, resetReason: session.resetReason,
+        round1: Lottery.firstRound(classroom), round2: null
+      }, mode);
+    }
+    const first = session.run;
+    const round2 = fixedRows(Lottery.secondRound(classroom, first.round1));
+    // The first round stays the same frozen object for the life of the run.
+    const run = Object.freeze({
+      ...first, stage,
+      secondAt: new Date(Math.max(Date.now(), Date.parse(first.firstAt))).toISOString(),
+      round2
+    });
+    return { run, checked: Validation.record(run, mode) };
+  }
+
+  function resetSecond(completed, mode, runId, resetReason) {
+    if (completed.stage !== 2) throw new Error('두 차시를 확정한 뒤 2차만 초기화할 수 있습니다.');
+    const run = Object.freeze({
+      ...completed, runId, resetReason, stage: 1, secondAt: null, round2: null
+    });
+    return { run, checked: Validation.record(run, mode) };
+  }
+
+  function modeName(mode) {
+    return mode === 'practice' ? '연습' : '본추첨';
+  }
+
+  function filename(run) {
+    return `${Settings.date}_진로체험_${run.classId}_${modeName(run.mode)}_${run.runId}`;
+  }
+
+  return Object.freeze({ draw, restored, resetSecond, koreanTime, modeName, filename });
+})();
+</script>
+<script id="embedded-xlsx">
+// Embedded Open XML workbook writer. This app uses text and numeric cells and a ZIP container with stored entries.
+const XlsxWriter = (() => {
+  const spreadsheetNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const documentRels = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageRels = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const contentTypes = 'http://schemas.openxmlformats.org/package/2006/content-types';
+  const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  function escapeXml(value) {
+    const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;', '\r': '&#13;' };
+    return String(value).replace(/[&<>"'\r]/g, char => escapes[char]);
+  }
+
+  function cell(value, address, style) {
+    const prefix = `<c r="${address}" s="${style}"`;
+    if (typeof value === 'number') return `${prefix}><v>${value}</v></c>`;
+    // Preserve literal strings that resemble an Excel XML escape (for example, an input containing "_x0041_").
+    const literal = String(value).replace(/_x[0-9a-f]{4}_/gi, match => '_x005F_' + match.slice(1));
+    return `${prefix} t="inlineStr"><is><t xml:space="preserve">${escapeXml(literal)}</t></is></c>`;
+  }
+
+  function worksheet({ rows, widths, headings = [1], summary = [], merge = [], heights = {}, filter = false, banner = '' }) {
+    // The four fixed sheets use at most eight columns.
+    const column = i => String.fromCharCode(65 + i);
+    const lastColumn = column(widths.length - 1);
+    const header = banner ? 2 : 1;
+    if (banner) {
+      rows = [[banner], ...rows];
+      headings = [1, ...headings.map(number => number + 1)];
+      summary = summary.map(number => number + 1);
+      merge = [`A1:${lastColumn}1`, ...merge.map(ref => ref.replace(/\d+/g, row => String(Number(row) + 1)))];
+      heights = Object.fromEntries(Object.entries(heights).map(([row, height]) => [Number(row) + 1, height]));
+    }
+    const columns = widths.map((width, i) => `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`).join('');
+    const data = rows.map((row, i) => {
+      const number = i + 1;
+      const style = headings.includes(number) ? 1 : summary.includes(number) ? 2 : 0;
+      const body = row.map((value, c) => value === null ? '' : cell(value, column(c) + number, style)).join('');
+      const height = heights[number] || (style ? 25 : 0);
+      return `<row r="${number}"${height ? ` ht="${height}" customHeight="1"` : ''}>${body}</row>`;
+    }).join('');
+    const range = `A1:${lastColumn}${rows.length}`;
+    const autoFilter = filter ? `<autoFilter ref="A${header}:${lastColumn}${rows.length}"/>` : '';
+    const merged = merge.length ?
+      `<mergeCells count="${merge.length}">${merge.map(ref => `<mergeCell ref="${ref}"/>`).join('')}</mergeCells>` : '';
+    return xml + `<worksheet xmlns="${spreadsheetNs}"><dimension ref="${range}"/>
+      <sheetViews><sheetView workbookViewId="0"><pane ySplit="${header}" topLeftCell="A${header + 1}" activePane="bottomLeft" state="frozen"/>
+      <selection pane="bottomLeft" activeCell="A${header + 1}" sqref="A${header + 1}"/></sheetView></sheetViews>
+      <sheetFormatPr defaultRowHeight="21"/><cols>${columns}</cols><sheetData>${data}</sheetData>${autoFilter}${merged}</worksheet>`;
+  }
+
+  const styles = xml + `<styleSheet xmlns="${spreadsheetNs}">
+    <fonts count="3">
+      <font><sz val="11"/><color rgb="FF28323C"/><name val="맑은 고딕"/></font>
+      <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>
+      <font><b/><sz val="11"/><color rgb="FF23463A"/><name val="맑은 고딕"/></font>
+    </fonts>
+    <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+      <fill><patternFill patternType="solid"><fgColor rgb="FF1E614B"/><bgColor indexed="64"/></patternFill></fill>
+      <fill><patternFill patternType="solid"><fgColor rgb="FFDDF2E8"/><bgColor indexed="64"/></patternFill></fill>
+    </fills>
+    <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+    <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+    <cellXfs count="3">
+      <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+      <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+      <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    </cellXfs>
+    <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+  </styleSheet>`;
+
+  const crcLookup = Array.from({ length: 256 }, (_, value) => {
+    for (let bit = 0; bit < 8; bit += 1) {
+      value = (value >>> 1) ^ (value & 1 ? 0xEDB88320 : 0);
+    }
+    return value >>> 0;
+  });
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcLookup[(crc ^ byte) & 255];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zip(parts) {
+    const encoder = new TextEncoder();
+    const entries = Object.entries(parts).map(([path, value]) => ({
+      name: encoder.encode(path), content: encoder.encode(value)
+    }));
+    const dataSize = entries.reduce((total, file) => total + 30 + file.name.length + file.content.length, 0);
+    const directorySize = entries.reduce((total, file) => total + 46 + file.name.length, 0);
+    const output = new Uint8Array(dataSize + directorySize + 22);
+    const view = new DataView(output.buffer);
+    const u16 = (at, value) => view.setUint16(at, value, true);
+    const u32 = (at, value) => view.setUint32(at, value, true);
+    let local = 0;
+    let directory = dataSize;
+    for (const { name, content } of entries) {
+      const checksum = crc32(content);
+      u32(local, 0x04034B50);
+      u16(local + 4, 20);
+      u16(local + 6, 0x0800);
+      u16(local + 12, 0x0021);
+      u32(local + 14, checksum);
+      u32(local + 18, content.length);
+      u32(local + 22, content.length);
+      u16(local + 26, name.length);
+      output.set(name, local + 30);
+      output.set(content, local + 30 + name.length);
+
+      u32(directory, 0x02014B50);
+      u16(directory + 4, 20);
+      u16(directory + 6, 20);
+      u16(directory + 8, 0x0800);
+      u16(directory + 14, 0x0021);
+      u32(directory + 16, checksum);
+      u32(directory + 20, content.length);
+      u32(directory + 24, content.length);
+      u16(directory + 28, name.length);
+      u32(directory + 42, local);
+      output.set(name, directory + 46);
+      local += 30 + name.length + content.length;
+      directory += 46 + name.length;
+    }
+    u32(directory, 0x06054B50);
+    u16(directory + 8, entries.length);
+    u16(directory + 10, entries.length);
+    u32(directory + 12, directorySize);
+    u32(directory + 16, dataSize);
+    return output;
+  }
+
+  function build(sheets) {
+    const kind = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    const relationship = (id, type, path) => `<Relationship Id="rId${id}" Type="${documentRels}/${type}" Target="${path}"/>`;
+    const sheetLinks = sheets.map((sheet, index) => {
+      const id = index + 1;
+      return { id, path: `worksheets/sheet${id}.xml`, sheet };
+    });
+    const types = sheetLinks.map(({ path }) => `<Override PartName="/xl/${path}" ContentType="${kind}worksheet+xml"/>`).join('');
+    const workbookSheets = sheetLinks.map(({ id, sheet }) =>
+      `<sheet name="${escapeXml(sheet.name)}" sheetId="${id}" r:id="rId${id}"/>`).join('');
+    const workbookRels = sheetLinks.map(({ id, path }) => relationship(id, 'worksheet', path)).join('');
+    const parts = {
+      '[Content_Types].xml': xml + `<Types xmlns="${contentTypes}">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/xl/workbook.xml" ContentType="${kind}sheet.main+xml"/>
+        <Override PartName="/xl/styles.xml" ContentType="${kind}styles+xml"/>${types}</Types>`,
+      '_rels/.rels': xml + `<Relationships xmlns="${packageRels}">${relationship(1, 'officeDocument', 'xl/workbook.xml')}</Relationships>`,
+      'xl/workbook.xml': xml + `<workbook xmlns="${spreadsheetNs}" xmlns:r="${documentRels}">
+        <bookViews><workbookView activeTab="0"/></bookViews><sheets>${workbookSheets}</sheets></workbook>`,
+      'xl/_rels/workbook.xml.rels': xml + `<Relationships xmlns="${packageRels}">${workbookRels}${relationship(sheets.length + 1, 'styles', 'styles.xml')}</Relationships>`,
+      'xl/styles.xml': styles
+    };
+    for (const { path, sheet } of sheetLinks) parts['xl/' + path] = worksheet(sheet);
+    return zip(parts);
+  }
+
+  function check() {
+    const probe = build([{ name: '검사', widths: [18], rows: [['프로그램'], [28]] }]);
+    const view = new DataView(probe.buffer);
+    const end = probe.length - 22;
+    if (view.getUint32(0, true) !== 0x04034B50 || view.getUint32(end, true) !== 0x06054B50 ||
+        view.getUint16(end + 10, true) !== 6 || view.getUint32(view.getUint32(end + 16, true), true) !== 0x02014B50) {
+      throw new Error('엑셀 파일 생성 검사에 실패했습니다.');
+    }
+  }
+
+  return Object.freeze({ build, check, mime });
+})();
+
+const Exports = (() => {
+  const nameOf = id => Settings.program(id).name;
+  const labelOf = (classId, number) => `${classId} ${number}번`;
+
+  function workbook(run, mode, createdAt = new Date().toISOString()) {
+    const { first, second } = Validation.record(run, mode);
+    if (!second) throw new Error('두 차시 결과를 확정한 후 엑셀을 다운로드할 수 있습니다.');
+    const classroom = Settings.courseClass(run.classId);
+    const practice = mode === 'practice';
+    const detail = [
+      ['학년', '반', '실제 번호', '학생 표시', '1차 프로그램', '2차 프로그램', '중복 검사 결과'],
+      ...classroom.roster.map(({ key, number }) => [
+        classroom.grade, classroom.room, number, labelOf(classroom.id, number),
+        nameOf(first.byKey.get(key)), nameOf(second.byKey.get(key)), '통과'
+      ])
+    ];
+
+    function programSheet(stage, result) {
+      const rows = [['프로그램명', '학급', '번호']];
+      for (const program of Settings.programs) {
+        for (const student of classroom.roster) {
+          if (result.byKey.get(student.key) === program.id) rows.push([program.name, classroom.id, student.number]);
+        }
+      }
+      return { name: `${stage}차 프로그램별 명단`, rows, widths: [29, 13, 12], filter: true };
+    }
+
+    const rows = [
+      ['프로그램', '전체 정원', '학급 상한', '1차 인원', '1차 빈자리', '2차 인원', '2차 빈자리', '검증 결과'],
+      ...Settings.programs.map(({ id, name }) => [
+        name, Settings.programLimit, classroom.caps[id],
+        first.counts[id], classroom.caps[id] - first.counts[id],
+        second.counts[id], classroom.caps[id] - second.counts[id], '통과'
+      ]),
+      ['학급 합계', null, classroom.places, classroom.expected, classroom.places - classroom.expected,
+        classroom.expected, classroom.places - classroom.expected, '통과'],
+      [],
+      ['추첨 기록'],
+      ['행사일', run.eventDate],
+      ['학급', run.classId],
+      ['재적 인원', classroom.expected],
+      ['추첨 구분', Records.modeName(mode)],
+      ['실행 ID', run.runId],
+      ['설정 버전', run.configVersion],
+      ['1차 추첨 시각', Records.koreanTime(run.firstAt)],
+      ['2차 추첨 시각', Records.koreanTime(run.secondAt)],
+      ['파일 생성 시각', Records.koreanTime(createdAt)],
+      ['초기화 사유', run.resetReason ?? '없음'],
+      ['검증 결과', '학생 명단·차시별 인원·학급 정원·개인별 체험 중복 검사 통과']
+    ];
+    const merge = ['A13:H13'];
+    for (let i = 14; i <= rows.length; i += 1) merge.push(`B${i}:H${i}`);
+    // A practice label stays visible on each sheet when viewed independently.
+    return XlsxWriter.build([
+      { name: '학생별 결과', rows: detail, widths: [10, 9, 13, 19, 29, 29, 20], filter: true },
+      programSheet(1, first), programSheet(2, second),
+      { name: '인원 및 검증', rows, widths: [29, 13, 13, 13, 13, 13, 13, 15],
+        headings: [1, 13], summary: [11], heights: { 23: run.resetReason ? 49 : 21 }, merge }
+    ].map(sheet => practice ? { ...sheet, banner: '연습 결과' } : sheet));
+  }
+
+  function download(content, type, filename) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const link = document.createElement('a');
+    try {
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    }
+  }
+
+  function check() {
+    if (typeof XlsxWriter?.build !== 'function' || typeof XlsxWriter?.check !== 'function' ||
+        typeof Blob !== 'function' || typeof URL.createObjectURL !== 'function' ||
+        !('download' in document.createElement('a')) || typeof crypto?.getRandomValues !== 'function' ||
+        typeof File.prototype.text !== 'function') {
+      throw new Error('이 브라우저에서 추첨 및 파일 생성 기능을 사용할 수 없습니다.');
+    }
+    XlsxWriter.check();
+    const url = URL.createObjectURL(new Blob([], { type: XlsxWriter.mime }));
+    URL.revokeObjectURL(url);
+  }
+
+  return Object.freeze({ check, workbook, download, labelOf });
+})();
+</script>
+<script id="embedded-audio">
+const Sound = (() => {
+  const length = 10;
+  const confirmationAt = 9.42;
+  // The string figure moves from eighth notes to sixteenths before the final resolution.
+  const score = [
+    { at: 0.32, beat: 0.55, steps: 2, bass: 38, chord: [38, 45, 53, 57], figure: [50, 57, 53, null, 50, 57, 52, 55] },
+    { at: 2.52, beat: 0.53, steps: 2, bass: 34, chord: [34, 41, 50, 57], figure: [46, 53, 50, 57, 46, 53, 48, 55] },
+    { at: 4.64, beat: 0.50, steps: 2, bass: 43, chord: [43, 50, 58, 62], figure: [55, 62, 58, 67, 60, 62, 58, 64] },
+    { at: 6.64, beat: 0.46, steps: 4, bass: 33, chord: [33, 45, 55, 61, 64],
+      figure: [57, null, 64, 61, 57, 64, 67, null, 61, 64, 57, 64, 62, 61, 64, 67] },
+    { at: 8.48, beat: 0.43, steps: 4, bass: 45, chord: [45, 52, 55, 61, 69], figure: [57, 61, 64, 67, 59, 64, 69, 73] }
+  ];
+  const voices = new Map();
+  const hz = midi => 440 * 2 ** ((midi - 69) / 12);
+  let context;
+  let master;
+  let acoustics;
+  let mix;
+  let muted = false;
+  let volume = 0.32;
+
+  function makeAcoustics() {
+    function wave(harmonics) {
+      return context.createPeriodicWave(new Float32Array(harmonics.length + 1), Float32Array.of(0, ...harmonics));
+    }
+    // Audio textures use their own deterministic noise source.
+    let seed = 114031;
+    function noise() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2147483648 - 1;
+    }
+    const rate = context.sampleRate;
+    const texture = context.createBuffer(1, Math.ceil(rate * 0.18), rate);
+    const grains = texture.getChannelData(0);
+    for (let i = 0; i < grains.length; i++) grains[i] = noise();
+
+    const response = context.createBuffer(2, Math.ceil(rate * 0.29), rate);
+    for (let channel = 0; channel < response.numberOfChannels; channel++) {
+      const reflections = response.getChannelData(channel);
+      const earlyRoom = Math.round(rate * (channel === 0 ? 0.019 : 0.027));
+      const farWall = Math.round(rate * (channel === 0 ? 0.052 : 0.043));
+      for (let i = earlyRoom; i < reflections.length; i++) {
+        reflections[i] = noise() * 0.017 * (1 - i / reflections.length) ** 2.7;
+      }
+      reflections[earlyRoom] += 0.40;
+      reflections[farWall] += 0.19;
+    }
+    return {
+      bow: wave([1, 0.51, 0.31, 0.22, 0.19, 0.13, 0.085, 0.060, 0.038, 0.024]),
+      horn: wave([1, 0.61, 0.38, 0.23, 0.09, 0.035]),
+      texture, response
+    };
+  }
+
+  function applyLevel() {
+    if (master) master.gain.setTargetAtTime(muted ? 0 : volume, context.currentTime, 0.018);
+  }
+
+  async function open() {
+    if (muted || volume === 0) return false;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (typeof Audio !== 'function') throw new Error('이 브라우저에서 소리를 재생할 수 없습니다.');
+    if (!context || context.state === 'closed') {
+      context = new Audio();
+      master = context.createGain();
+      master.gain.value = volume;
+      master.connect(context.destination);
+      acoustics = null;
+    }
+    if (!acoustics) acoustics = makeAcoustics();
+    if (context.state !== 'running') await context.resume();
+    if (context.state !== 'running') throw new Error('브라우저에서 소리가 시작되지 않았습니다.');
+    return true;
+  }
+
+  function detach(source, { envelope, filter }) {
+    source.onended = null;
+    source.disconnect();
+    filter?.disconnect();
+    envelope.disconnect();
+    voices.delete(source);
+  }
+
+  function stop() {
+    // Disconnect the return as well as the dry path so a skip also cuts the room tail.
+    if (mix) {
+      for (const node of Object.values(mix)) node.disconnect();
+      mix = null;
+    }
+    for (const [source, routing] of voices) {
+      try { source.stop(); } catch { /* A finished source can already be stopped. */ }
+      detach(source, routing);
+    }
+  }
+
+  function buildMix(end) {
+    const input = context.createGain();
+    const output = context.createGain();
+    const room = context.createConvolver();
+    const reflections = context.createGain();
+    mix = { input, output, room, reflections };
+    room.normalize = false;
+    room.buffer = acoustics.response;
+    reflections.gain.value = 0.33;
+    input.connect(output).connect(master);
+    input.connect(room).connect(reflections).connect(output);
+    output.gain.setValueAtTime(1, Math.max(context.currentTime, end - 0.15));
+    output.gain.linearRampToValueAtTime(0, end);
+  }
+
+  function playVoice(source, at, span, level, attack, release, filter) {
+    const envelope = context.createGain();
+    const rise = Math.min(attack, span * 0.26);
+    const fadeStart = Math.max(rise + 0.001, span - release);
+    envelope.gain.setValueAtTime(0.00005, at);
+    envelope.gain.linearRampToValueAtTime(level, at + rise);
+    envelope.gain.exponentialRampToValueAtTime(level * 0.66, at + fadeStart);
+    envelope.gain.exponentialRampToValueAtTime(0.00005, at + span);
+    if (filter) source.connect(filter).connect(envelope);
+    else source.connect(envelope);
+    envelope.connect(mix.input);
+    const routing = { envelope, filter };
+    voices.set(source, routing);
+    source.onended = () => detach(source, routing);
+    source.start(at);
+    source.stop(at + span + 0.004);
+  }
+
+  function tone(at, frequency, span, {
+    level, wave = 'sine', detune = 0, bend = 1, attack = 0.025, release = span * 0.65
+  }) {
+    const source = context.createOscillator();
+    if (typeof wave === 'string') source.type = wave;
+    else source.setPeriodicWave(wave);
+    source.detune.value = detune;
+    source.frequency.setValueAtTime(frequency * bend, at);
+    if (bend !== 1) source.frequency.exponentialRampToValueAtTime(frequency, at + Math.min(0.095, span * 0.65));
+    playVoice(source, at, span, level, attack, release);
+  }
+
+  function brush(at, frequency, span, level) {
+    const source = context.createBufferSource();
+    source.buffer = acoustics.texture;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = frequency;
+    filter.Q.value = 0.83;
+    playVoice(source, at, span, level, 0.005, span * 0.88, filter);
+  }
+
+  function timpani(at, key, strength) {
+    const root = hz(key);
+    tone(at, root, 0.30, { level: 0.21 * strength, bend: 1.16, attack: 0.009, release: 0.27 });
+    tone(at, root * 1.51, 0.18, { level: 0.067 * strength, bend: 1.08, attack: 0.006, release: 0.16 });
+    tone(at, root * 2.08, 0.13, { level: 0.036 * strength, attack: 0.006, release: 0.11 });
+    brush(at, 490, 0.072, 0.080 * strength);
+  }
+
+  function tap(at) {
+    brush(at, 1080, 0.052, 0.16);
+    tone(at, 173, 0.127, { level: 0.17, wave: 'triangle', bend: 1.28, attack: 0.007, release: 0.108 });
+    tone(at, 329, 0.076, { level: 0.039, attack: 0.006 });
+  }
+
+  function confirm(at) {
+    timpani(at, 38, 0.86);
+    const chord = [50, 57, 62, 66];
+    chord.forEach((key, i) => {
+      tone(at + i * 0.012, hz(key), 0.41, {
+        level: i === 0 ? 0.102 : 0.062, wave: acoustics.horn, attack: 0.049, release: 0.24
+      });
+    });
+    tone(at + 0.082, hz(74), 0.30, { level: 0.074, wave: acoustics.bow, attack: 0.046, release: 0.22 });
+  }
+
+  function playShow(elapsed) {
+    stop();
+    const now = context.currentTime;
+    const base = now + 0.017 - elapsed;
+    const fadeEnd = base + length - 0.025;
+    if (fadeEnd <= now) return;
+    buildMix(fadeEnd);
+    const cue = (offset, play) => {
+      if (base + offset >= now) play(base + offset);
+    };
+    if (elapsed < 0.4) tap(now + 0.018);
+    [45, 50, 53].forEach((key, i) => cue(i + 0.13, at => timpani(at, key, 0.59 + i * 0.065)));
+    score.forEach(({ at: offset, beat, steps, bass, chord, figure }, bar) => {
+      const next = score[bar + 1];
+      const end = next ? next.at : confirmationAt - 0.05;
+      const intensity = 0.58 + bar * 0.105;
+      const padOffset = Math.max(offset, elapsed);
+      if (end - padOffset > 0.36) {
+        cue(padOffset, at => {
+          const span = end - padOffset + (next ? 0.14 : 0);
+          chord.forEach((key, i) => {
+            const level = intensity * (i < 2 ? 0.078 : 0.047);
+            for (const detune of [-6, 5]) {
+              tone(at, hz(key), span, { level, detune, wave: acoustics.bow, attack: 0.21, release: 0.31 });
+            }
+          });
+        });
+      }
+      cue(offset, at => timpani(at, bass, intensity * 0.78));
+      if (next) cue(offset + beat * 2.34, at => timpani(at, bass + 5, intensity * 0.63));
+      figure.forEach((key, step) => {
+        if (key === null) return;
+        const start = offset + step * beat / steps;
+        const span = Math.min(0.225, beat / steps * 0.96, end - start);
+        if (span < 0.06) return;
+        cue(start, at => tone(at, hz(key), span, {
+          level: intensity * (step % steps === 0 ? 0.100 : 0.069), wave: acoustics.bow,
+          attack: 0.021, release: span * 0.56
+        }));
+      });
+    });
+    [8.83, 9.02, 9.19].forEach((offset, i) => cue(offset, at => timpani(at, 45, 0.35 + i * 0.1)));
+    cue(confirmationAt, confirm);
+  }
+
+  function setMuted(value) {
+    muted = value;
+    applyLevel();
+  }
+
+  function setVolume(value) {
+    volume = value;
+    applyLevel();
+  }
+
+  return Object.freeze({ length, open, stop, playShow, setMuted, setVolume });
+})();
+</script>
+<script id="embedded-app">
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const emptySession = (classId = null, draftId = null, resetReason = null) =>
+    ({ classId, draftId, resetReason, run: null, checked: null });
+  const sessions = { live: emptySession(), practice: emptySession() };
+  let mode = 'live';
+  let job = null;
+  let restoring = false;
+  let ready = false;
+  let readyError = '';
+  let guardingClose = false;
+  let resetRequest = null;
+  let soundRequest = 0;
+  let soundFeedbackTimer;
+  let muted = false;
+  const session = () => sessions[mode];
+  const elements = {
+    classGrid: $('class-grid'), rooms: new Map(), draw: $('draw'), xlsx: $('xlsx'), skip: $('skip'),
+    reset: $('reset-dialog'), copy: $('copy-dialog')
+  };
+  const resetButtons = $('manager').querySelectorAll('[data-reset]');
+  const resetChoices = {
+    first: {
+      stage: 1,
+      description: '1차 결과를 지우고 1차 추첨 대기로 돌아갑니다.',
+      completion: '1차 결과를 초기화했습니다. 1차 추첨을 시작할 수 있습니다.'
+    },
+    second: {
+      stage: 2,
+      description: '2차 결과만 지웁니다. 1차 배정과 추첨 시각을 이어서 사용합니다.',
+      completion: '2차 결과를 초기화했습니다. 기존 1차 결과로 2차 추첨을 시작할 수 있습니다.'
+    },
+    all: {
+      stage: 2,
+      description: '1차와 2차 결과를 모두 지우고 1차 추첨 대기로 돌아갑니다.',
+      completion: '두 차시 결과를 초기화했습니다. 1차 추첨을 시작할 수 있습니다.'
+    }
+  };
+
+  function notice(message = '', error = false) {
+    $('notice').textContent = message;
+    $('notice').classList.toggle('error', error);
+  }
+
+  function errorText(error) {
+    return error instanceof Error ? error.message : '처리를 완료할 수 없습니다.';
+  }
+
+  function text(tag, content, className) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = content;
+    return node;
+  }
+
+  function setText(id, content) {
+    $(id).textContent = content;
+  }
+
+  function preventClose(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+
+  function updateCloseGuard() {
+    const needed = Boolean(job?.committed || sessions.live.run || sessions.practice.run);
+    if (guardingClose === needed) return;
+    if (needed) window.addEventListener('beforeunload', preventClose);
+    else window.removeEventListener('beforeunload', preventClose);
+    guardingClose = needed;
+  }
+
+  function displayNumbers(roster) {
+    const spans = [];
+    for (const { number } of roster) {
+      const previous = spans.at(-1);
+      if (previous && previous.end + 1 === number) previous.end = number;
+      else spans.push({ start: number, end: number });
+    }
+    return spans.map(({ start, end }) => start === end ? `${start}번` : `${start}~${end}번`).join(', ');
+  }
+
+  function renderClass(classroom, locked) {
+    elements.classGrid.hidden = locked;
+    $('class-lock').hidden = !locked;
+    setText('class-title', locked ? '선택 학급' : '학급 선택');
+    for (const [id, button] of elements.rooms) {
+      button.disabled = locked || restoring;
+      button.setAttribute('aria-pressed', String(id === classroom?.id));
+    }
+    $('roster').hidden = !classroom;
+    if (!classroom) return;
+    setText('room-name', `${classroom.id}반`);
+    setText('room-size', `재적 ${classroom.expected}명`);
+    setText('numbers', displayNumbers(classroom.roster));
+    $('gap-line').hidden = classroom.gaps.length === 0;
+    setText('gaps', classroom.gaps.map(number => `${number}번`).join(', '));
+    const exceptions = classroom.exceptions.map(id => Settings.program(id).name);
+    setText('exceptions', exceptions.length ? exceptions.join(', ') : '없음');
+    setText('roster-note', exceptions.length ? '나머지 프로그램은 차시마다 최대 3명' : '모든 프로그램은 차시마다 최대 3명');
+  }
+
+  function renderSteps(active) {
+    for (const [i, li] of [...$('steps').children].entries()) {
+      if (i === active) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+      li.classList.toggle('done', i < active);
+      li.firstElementChild.textContent = i < active ? '✓' : String(i + 1);
+    }
+  }
+
+  function renderPhase(classroom, stage) {
+    const revealing = job?.phase === 'revealing';
+    $('phase-copy').hidden = Boolean(revealing);
+    $('reveal').hidden = !revealing;
+    $('phase-badge').classList.toggle('second', stage === 1 || job?.stage === 2);
+    setText('phase-context', classroom ? `${classroom.id}반 · ${classroom.expected}명` : '');
+    if (job) {
+      setText('phase-label', `${job.stage}차 추첨`);
+      setText('phase-title', `${job.stage}차 배정 검증 중`);
+      setText('phase-description', '학생 명단과 차시별 프로그램 정원을 확인하고 있습니다.');
+    } else if (stage === 2) {
+      setText('phase-label', '두 차시 확정');
+      setText('phase-title', '추첨이 완료되었습니다');
+      setText('phase-description', '학생 명단·차시별 인원·학급 정원·개인별 체험 중복 검사를 통과했습니다.');
+    } else if (stage === 1) {
+      setText('phase-label', '2차 추첨');
+      setText('phase-title', '두 번째 체험을 추첨하세요');
+      setText('phase-description', '1차 결과를 확정했습니다. 학생마다 서로 다른 체험을 배정합니다.');
+    } else {
+      setText('phase-label', '1차 추첨');
+      setText('phase-title', classroom ? '첫 번째 체험을 추첨하세요' : '학급을 선택해 주세요');
+      setText('phase-description', classroom ? '한 번에 이 학급 전원의 첫 번째 체험을 추첨합니다.' :
+        '학급을 고르면 학생 번호와 프로그램 상한을 확인할 수 있습니다.');
+    }
+    elements.draw.hidden = revealing || stage === 2;
+    elements.draw.disabled = !ready || !classroom || Boolean(job) || restoring || stage === 2;
+    setText('draw-label', stage === 1 ? '2차 추첨 시작' : '1차 추첨 시작');
+    elements.xlsx.hidden = stage !== 2;
+    elements.xlsx.disabled = !ready || stage !== 2 || Boolean(job) || restoring;
+    elements.skip.hidden = !revealing;
+    elements.skip.disabled = !revealing;
+    $('load').disabled = Boolean(job) || restoring;
+    $('backup').hidden = stage === 0;
+    $('backup').disabled = restoring;
+    $('test-sound').disabled = Boolean(job);
+  }
+
+  function studentRows(classroom, checked) {
+    return classroom.roster.map(({ key, number }) => [
+      Exports.labelOf(classroom.id, number),
+      Settings.program(checked.first.byKey.get(key)).name,
+      checked.second ? Settings.program(checked.second.byKey.get(key)).name : '미추첨'
+    ]);
+  }
+
+  function renderResults(classroom, run, checked) {
+    $('results').hidden = !classroom;
+    $('student-panel').hidden = !run;
+    if (!classroom) {
+      $('student-rows').replaceChildren();
+      $('program-rows').replaceChildren();
+      return;
+    }
+    if (run) {
+      setText('student-subtitle', `${classroom.id}반 · ${classroom.expected}명 · ${run.stage === 2 ? '두 차시 확정' : '1차 확정'}`);
+      const students = studentRows(classroom, checked).map(([student, first, second]) => {
+        const row = document.createElement('tr');
+        row.append(text('td', student), text('td', first), text('td', second, run.stage === 1 ? 'unassigned' : ''));
+        return row;
+      });
+      $('student-rows').replaceChildren(...students);
+    } else {
+      $('student-rows').replaceChildren();
+    }
+    setText('counts-class', `${classroom.id}반`);
+    const counts = Settings.programs.map(({ id, name }, index) => {
+      const row = document.createElement('tr');
+      const header = document.createElement('th');
+      header.scope = 'row';
+      const label = text('span', '', 'program-cell');
+      const dot = text('span', '', `program-dot p${index + 1}`);
+      dot.setAttribute('aria-hidden', 'true');
+      label.append(dot, text('span', name));
+      header.append(label);
+      row.append(header);
+      for (const result of [checked?.first, checked?.second]) {
+        const cell = document.createElement('td');
+        const cap = classroom.caps[id];
+        const tag = text('span', `${result ? result.counts[id] : '–'} / ${cap}`, result ? 'count-tag' : 'count-tag pending');
+        tag.setAttribute('aria-label', result ? `${result.counts[id]}명 배정, 학급 상한 ${cap}명` : `미추첨, 학급 상한 ${cap}명`);
+        cell.append(tag);
+        row.append(cell);
+      }
+      return row;
+    });
+    $('program-rows').replaceChildren(...counts);
+    const vacant = classroom.places - classroom.expected;
+    setText('count-summary', run ? `${run.stage === 2 ? '각 차시' : '1차'} ${classroom.expected}명 배정 · 학급 빈자리 ${vacant}석` :
+      '전체 정원과 학급별 상한은 차시마다 적용합니다.');
+  }
+
+  function renderManager(run, busy) {
+    const manager = $('manager');
+    manager.hidden = !run || busy;
+    if (busy) manager.open = false;
+    if (run) {
+      const phase = run.stage === 1 ? '1차 확정' : '두 차시 확정';
+      setText('manager-message', `${run.classId}반 ${Records.modeName(run.mode)} · ${phase}`);
+    }
+    for (const button of resetButtons) {
+      const available = run?.stage === resetChoices[button.dataset.reset].stage;
+      button.hidden = !available;
+      button.disabled = busy || !available;
+    }
+  }
+
+  function render() {
+    const { classId, run, checked } = session();
+    const classroom = Settings.courseClass(classId);
+    const stage = run?.stage ?? 0;
+    const practice = mode === 'practice';
+    const busy = Boolean(job) || restoring;
+    document.body.dataset.compact = String(stage > 0);
+    $('practice').hidden = !practice;
+    $('mode').disabled = busy;
+    $('mode').setAttribute('aria-pressed', String(practice));
+    $('mode').lastElementChild.textContent = practice ? '본추첨으로' : '연습 모드';
+    renderClass(classroom, Boolean(job || run));
+    renderSteps(stage === 2 ? 3 : stage === 1 ? 2 : classroom ? 1 : 0);
+    renderPhase(classroom, stage);
+    renderResults(classroom, run, checked);
+    renderManager(run, busy);
+    setText('ready-status', ready ? '엑셀 생성 준비 완료' : '엑셀 생성 준비 실패');
+    $('ready-dot').classList.toggle('ready', ready);
+    $('ready-dot').classList.toggle('error', !ready);
+  }
+
+  function focusNext() {
+    if (document.hidden) return;
+    const next = session().run?.stage === 2 ? elements.xlsx : elements.draw;
+    if (!next.disabled) next.focus({ preventScroll: true });
+    else $('phase-title').focus({ preventScroll: true });
+  }
+
+  function updateReveal(operation) {
+    const elapsed = (performance.now() - operation.startedAt) / 1000;
+    if (elapsed >= Sound.length) {
+      finish(operation);
+      return;
+    }
+    const seconds = 3;
+    const slotsPerCard = 8;
+    const rows = operation.stage === 1 ? operation.committed.run.round1 : operation.committed.run.round2;
+    const pages = Math.ceil(rows.length / slotsPerCard);
+    const secondsPerPage = (Sound.length - seconds) / pages;
+    const page = Math.max(0, Math.floor((elapsed - seconds) / secondsPerPage));
+    const frame = elapsed < seconds ? `count-${Math.floor(elapsed)}` : `page-${page}`;
+    if (frame === operation.frame) return;
+    operation.frame = frame;
+    $('countdown').hidden = elapsed >= seconds;
+    $('reveal-cards').hidden = elapsed < seconds;
+    if (elapsed < seconds) {
+      setText('reveal-title', `${operation.stage}차 결과 공개까지`);
+      setText('countdown', String(seconds - Math.floor(elapsed)));
+      setText('reveal-progress', '학급 전원의 배정 결과를 확인합니다.');
+      return;
+    }
+    const start = page * slotsPerCard;
+    const tickets = rows.slice(start, start + slotsPerCard).map(row => {
+      const ticket = text('div', '', 'reveal-ticket');
+      ticket.append(text('strong', `${row.number}번`), text('span', Settings.program(row.program).name));
+      return ticket;
+    });
+    $('reveal-cards').replaceChildren(...tickets);
+    setText('reveal-title', `${operation.stage}차 결과 공개`);
+    setText('reveal-progress', `${start + 1}~${start + tickets.length}번째 결과 / ${rows.length}명`);
+  }
+
+  function stopAudio() {
+    soundRequest += 1;
+    clearTimeout(soundFeedbackTimer);
+    try { Sound.stop(); } catch { /* Playback never owns a draw result. */ }
+  }
+
+  function finish(operation, message = '') {
+    if (job !== operation || !operation.committed) return;
+    clearInterval(operation.timer);
+    stopAudio();
+    const { run, checked } = operation.committed;
+    operation.session.run = run;
+    operation.session.checked = checked;
+    job = null;
+    updateCloseGuard();
+    render();
+    if (message) notice(message);
+    focusNext();
+  }
+
+  function startPresentation(operation, audioReady) {
+    let candidate;
+    try {
+      candidate = Records.draw(operation.session, operation.mode, operation.stage);
+    } catch (error) {
+      job = null;
+      stopAudio();
+      render();
+      notice(`${operation.stage}차 배정을 완료하지 못했습니다. ${errorText(error)} 기존 결과는 유지됩니다.`, true);
+      focusNext();
+      return;
+    }
+
+    operation.committed = candidate;
+    operation.phase = 'revealing';
+    operation.startedAt = performance.now();
+    updateCloseGuard();
+    if (document.hidden) {
+      finish(operation);
+      return;
+    }
+    const presentationFailed = () => finish(operation, '연출에 문제가 생겨 확정된 결과를 바로 표시했습니다.');
+    const advance = () => {
+      if (job !== operation) return;
+      try { updateReveal(operation); } catch { presentationFailed(); }
+    };
+    try {
+      render();
+      advance();
+      if (job !== operation) return;
+      $('reveal-title').focus({ preventScroll: true });
+      operation.timer = setInterval(advance, 80);
+    } catch {
+      presentationFailed();
+      return;
+    }
+    audioReady.then(outcome => {
+      if (job !== operation) return;
+      if (outcome.failed) {
+        finish(operation, '소리를 재생할 수 없어 확정된 결과를 바로 표시했습니다.');
+      } else if (outcome.play) {
+        try { Sound.playShow((performance.now() - operation.startedAt) / 1000); }
+        catch { finish(operation, '소리를 재생할 수 없어 확정된 결과를 바로 표시했습니다.'); }
+      }
+    });
+  }
+
+  function startDraw() {
+    const active = session();
+    if (!ready || job || restoring || !active.classId || active.run?.stage === 2) return;
+    const operation = { mode, session: active, stage: active.run ? 2 : 1, phase: 'calculating', committed: null };
+    job = operation;
+    notice();
+    // Lock the controls in the click handler before opening or awaiting the audio context.
+    render();
+    stopAudio();
+    $('sound-menu').open = false;
+    const audioReady = Sound.open().then(play => ({ play }), () => ({ failed: true }));
+    setTimeout(() => startPresentation(operation, audioReady), 0);
+  }
+
+  function interruptPresentation() {
+    stopAudio();
+    if (job?.committed) finish(job);
+  }
+
+  function downloadBackup(status = notice) {
+    const run = session().run;
+    if (!run) return;
+    try {
+      Validation.record(run, mode);
+      const backup = { ...run, modeLabel: Records.modeName(run.mode) };
+      Exports.download(JSON.stringify(backup, null, 2) + '\n', 'application/json;charset=utf-8', Records.filename(run) + '.json');
+      status('복구용 백업 다운로드를 요청했습니다.');
+    } catch (error) {
+      status(`백업 다운로드에 실패했습니다. ${errorText(error)} 다시 시도해 주세요.`, true);
+    }
+  }
+
+  function restoreBlocked() {
+    if (!session().run) return false;
+    notice('현재 모드에 확정된 결과가 있습니다. 다른 백업을 불러오려면 현재 결과를 먼저 백업하고 확정된 결과를 모두 초기화해 주세요.', true);
+    return true;
+  }
+
+  async function restoreFile(file) {
+    if (!file || job || restoring || restoreBlocked()) return;
+    const target = session();
+    const restoreMode = mode;
+    restoring = true;
+    notice('복구용 백업을 검증하고 있습니다.');
+    render();
+    try {
+      if (file.size > 65_536) throw new Error('복구용 백업 파일의 크기가 올바르지 않습니다.');
+      let raw;
+      try { raw = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
+      catch { throw new Error('읽을 수 있는 JSON 백업 파일을 선택해 주세요.'); }
+      const { run, checked } = Records.restored(raw, restoreMode);
+      Object.assign(target, { classId: run.classId, run, checked, draftId: null, resetReason: run.resetReason });
+      updateCloseGuard();
+      notice(run.stage === 1 ? '1차 결과를 복구했습니다. 2차 추첨을 시작할 수 있습니다.' :
+        '두 차시 결과를 복구했습니다. 엑셀을 다운로드할 수 있습니다.');
+    } catch (error) {
+      notice(`백업을 불러오지 못했습니다. ${errorText(error)}`, true);
+    } finally {
+      restoring = false;
+      render();
+    }
+  }
+
+  function downloadWorkbook() {
+    const run = session().run;
+    if (!ready || job || restoring || run?.stage !== 2) return;
+    try {
+      const bytes = Exports.workbook(run, mode);
+      Exports.download(bytes, XlsxWriter.mime, Records.filename(run) + '.xlsx');
+      notice('엑셀 다운로드를 요청했습니다.');
+    } catch (error) {
+      notice(`엑셀 다운로드에 실패했습니다. ${errorText(error)} 결과를 유지했습니다. 다시 시도해 주세요.`, true);
+    }
+  }
+
+  function openReset(button) {
+    const run = session().run;
+    const scope = button.dataset.reset;
+    const choice = resetChoices[scope];
+    if (job || restoring || elements.reset.open || run?.stage !== choice.stage) return;
+    resetRequest = { mode, run, scope, choice };
+    setText('reset-title', button.textContent);
+    setText('reset-scope', `${run.classId}반 ${Records.modeName(run.mode)}의 ${choice.description} 새 실행 ID를 발급합니다. 현재 결과를 보관하려면 먼저 백업을 다운로드하세요.`);
+    setText('reset-class-label', `학급명 ${run.classId} 입력`);
+    setText('reset-confirm', button.textContent);
+    $('reset-form').reset();
+    $('reset-status').hidden = true;
+    setText('reset-validation', '');
+    $('reset-confirm').disabled = true;
+    elements.reset.showModal();
+  }
+
+  function activeReset() {
+    if (!elements.reset.open || !resetRequest || job || restoring) return null;
+    return resetRequest.mode === mode && resetRequest.run === session().run ? resetRequest : null;
+  }
+
+  function resetValues() {
+    const request = activeReset();
+    const reason = $('reset-reason').value.trim();
+    if (!request || $('reset-class').value.trim() !== request.run.classId || !Validation.reasonIsValid(reason)) return null;
+    return { ...request, reason };
+  }
+
+  function resetResults() {
+    const values = resetValues();
+    if (!values) return;
+    const { run, scope, choice, reason } = values;
+    let next;
+    try {
+      const newId = Lottery.newId();
+      if (scope === 'second') {
+        next = { ...emptySession(run.classId, null, reason), ...Records.resetSecond(run, mode, newId, reason) };
+      } else {
+        next = emptySession(run.classId, newId, reason);
+      }
+    } catch (error) {
+      setText('reset-validation', `초기화에 실패했습니다. ${errorText(error)} 기존 결과를 유지했습니다.`);
+      return;
+    }
+    stopAudio();
+    sessions[mode] = next;
+    resetRequest = null;
+    elements.reset.close();
+    $('manager').open = false;
+    tableNotice();
+    updateCloseGuard();
+    render();
+    notice(`${run.classId}반의 ${choice.completion}`);
+    $('action').scrollIntoView({ block: 'nearest' });
+    focusNext();
+  }
+
+  function tableNotice(message = '') {
+    setText('table-notice', message);
+  }
+
+  async function copyResults() {
+    const { run, checked, classId } = session();
+    if (!run) return;
+    const classroom = Settings.courseClass(classId);
+    const header = ['학생', '1차 체험', '2차 체험'];
+    const lines = [header, ...studentRows(classroom, checked)].map(row => row.join('\t'));
+    if (run.mode === 'practice') lines.unshift('연습 결과');
+    const content = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(content);
+      if (session().run === run) tableNotice('학생별 결과표를 복사했습니다.');
+    } catch {
+      if (session().run !== run) return;
+      $('copy-text').value = content;
+      elements.copy.showModal();
+      $('copy-text').focus();
+      $('copy-text').select();
+    }
+  }
+
+  function soundFeedback(message = '') {
+    setText('sound-feedback', message);
+    $('sound-feedback').hidden = !message;
+  }
+
+  async function testSound() {
+    if (job) return;
+    stopAudio();
+    const request = soundRequest;
+    soundFeedback();
+    try {
+      const playing = await Sound.open();
+      if (request !== soundRequest || job || document.hidden) return;
+      if (playing) {
+        Sound.playShow(0);
+        soundFeedback('버튼음·추첨 음악·확정음 시험 중');
+        soundFeedbackTimer = setTimeout(() => {
+          stopAudio();
+          soundFeedback('소리 시험을 마쳤습니다.');
+        }, Sound.length * 1000 + 100);
+      } else {
+        soundFeedback('음소거를 풀고 음량을 올려 주세요.');
+      }
+    } catch {
+      if (request === soundRequest) {
+        stopAudio();
+        soundFeedback('소리를 재생할 수 없습니다. 소리 없이 추첨할 수 있습니다.');
+      }
+    }
+  }
+
+  for (const classroom of Settings.classes) {
+    const button = text('button', '', 'room');
+    button.type = 'button';
+    button.append(text('strong', classroom.id), text('span', `${classroom.expected}명`));
+    button.addEventListener('click', () => {
+      if (job || restoring || session().run) return;
+      session().classId = classroom.id;
+      notice(readyError, !ready);
+      render();
+    });
+    elements.rooms.set(classroom.id, button);
+    elements.classGrid.append(button);
+  }
+
+  elements.draw.addEventListener('click', startDraw);
+  elements.skip.addEventListener('click', () => {
+    if (job?.committed) finish(job);
+  });
+  elements.xlsx.addEventListener('click', downloadWorkbook);
+  $('backup').addEventListener('click', () => downloadBackup());
+  $('load').addEventListener('click', () => {
+    if (!job && !restoring && !restoreBlocked()) $('backup-input').click();
+  });
+  $('backup-input').addEventListener('change', event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    restoreFile(file);
+  });
+  $('mode').addEventListener('click', () => {
+    if (job || restoring) return;
+    stopAudio();
+    mode = mode === 'live' ? 'practice' : 'live';
+    notice(readyError, !ready);
+    tableNotice();
+    $('manager').open = false;
+    render();
+  });
+  $('zoom').addEventListener('click', () => {
+    const enlarged = document.documentElement.dataset.large !== 'true';
+    document.documentElement.dataset.large = String(enlarged);
+    $('zoom').setAttribute('aria-pressed', String(enlarged));
+  });
+  $('fullscreen').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      notice('전체화면으로 전환할 수 없습니다. 현재 화면에서 계속 사용할 수 있습니다.', true);
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    $('fullscreen').setAttribute('aria-pressed', String(active));
+    setText('fullscreen-label', active ? '전체화면 닫기' : '전체화면');
+  });
+  $('copy').addEventListener('click', copyResults);
+  $('copy-close').addEventListener('click', () => elements.copy.close());
+  $('print').addEventListener('click', () => window.print());
+  for (const button of resetButtons) button.addEventListener('click', () => openReset(button));
+  $('reset-cancel').addEventListener('click', () => elements.reset.close());
+  elements.reset.addEventListener('close', () => {
+    if (!elements.reset.open) resetRequest = null;
+  });
+  $('reset-form').addEventListener('submit', event => event.preventDefault());
+  $('reset-confirm').addEventListener('click', resetResults);
+  $('reset-form').addEventListener('input', () => {
+    $('reset-confirm').disabled = !resetValues();
+    setText('reset-validation', '');
+  });
+  $('reset-backup').addEventListener('click', () => {
+    if (!activeReset()) return;
+    downloadBackup((message, error) => {
+      const status = $('reset-status');
+      status.hidden = false;
+      status.classList.toggle('error', Boolean(error));
+      status.textContent = message;
+    });
+  });
+  $('test-sound').addEventListener('click', testSound);
+  $('mute').addEventListener('click', () => {
+    if (!job) stopAudio();
+    muted = !muted;
+    Sound.setMuted(muted);
+    $('mute').setAttribute('aria-pressed', String(muted));
+    setText('mute', muted ? '음소거 해제' : '음소거');
+    setText('sound-label', muted ? '음소거 중' : '소리');
+    soundFeedback();
+  });
+  $('volume').addEventListener('input', event => {
+    const value = Number(event.target.value);
+    Sound.setVolume(value / 100);
+    setText('volume-value', `${value}%`);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!$('sound-menu').contains(event.target)) $('sound-menu').open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && $('sound-menu').open) {
+      $('sound-menu').open = false;
+      $('sound-menu').firstElementChild.focus();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) interruptPresentation();
+  });
+  window.addEventListener('pagehide', interruptPresentation);
+
+  try {
+    Validation.settings();
+    Exports.check();
+    ready = true;
+  } catch (error) {
+    readyError = `추첨을 시작할 수 없습니다. ${errorText(error)} 이 파일을 Chrome 또는 Edge에서 다시 열어 주세요.`;
+    notice(readyError, true);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
