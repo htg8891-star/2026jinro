@@ -765,6 +765,14 @@ const Validation = (() => {
 const Lottery = (() => {
   const uint32Values = 2 ** 32;
   const word = new Uint32Array(1);
+  const groups = Array.from(new Set(Settings.programs.map(program => program.group)));
+  const groupOfProgram = Settings.programs.map(program => groups.indexOf(program.group));
+  const groupById = new Map(Settings.programs.map((program, index) => [program.id, groupOfProgram[index]]));
+  const maxSeats = Math.max(...Settings.classes.map(classroom => classroom.places));
+  const factorial = [1n];
+  for (let n = 1; n <= maxSeats; n++) factorial[n] = factorial[n - 1] * BigInt(n);
+  const blockPolynomials = new Map();
+  const matchingCounts = new Map();
 
   function integerBelow(limit) {
     const end = uint32Values - uint32Values % limit;
@@ -774,6 +782,21 @@ const Lottery = (() => {
       value = word[0];
     } while (value >= end);
     return value % limit;
+  }
+
+  function bigIntegerBelow(limit) {
+    if (limit <= BigInt(uint32Values)) return BigInt(integerBelow(Number(limit)));
+    const bits = (limit - 1n).toString(2).length;
+    const words = new Uint32Array(Math.ceil(bits / 32));
+    const mask = (1n << BigInt(bits)) - 1n;
+    let value;
+    do {
+      crypto.getRandomValues(words);
+      value = 0n;
+      for (const part of words) value = (value << 32n) | BigInt(part);
+      value &= mask;
+    } while (value >= limit);
+    return value;
   }
 
   function shuffle(iterable) {
@@ -796,78 +819,94 @@ const Lottery = (() => {
     return shuffle(classroom.roster).map((student, index) => ({ ...student, program: shuffledSlots[index] }));
   }
 
-  // Edmonds–Karp. Reverse edges allow earlier paths to be rerouted when a group would otherwise run out of places.
-  function maximumFlow(graph, source, sink) {
-    let total = 0;
-    for (;;) {
-      const parents = new Map([[source, null]]);
-      const queue = [source];
-      for (let i = 0; i < queue.length && !parents.has(sink); i += 1) {
-        for (const edge of graph[queue[i]]) {
-          if (edge.remaining > 0 && !parents.has(edge.to)) {
-            parents.set(edge.to, edge);
-            queue.push(edge.to);
-          }
-        }
-      }
-      if (!parents.has(sink)) return total;
-      let amount = Infinity;
-      for (let at = sink; at !== source; at = parents.get(at).from) {
-        amount = Math.min(amount, parents.get(at).remaining);
-      }
-      for (let at = sink; at !== source; at = parents.get(at).from) {
-        const edge = parents.get(at);
-        edge.remaining -= amount;
-        edge.reverse.remaining += amount;
-      }
-      total += amount;
+  function forbiddenBlock(students, seats) {
+    const key = students * (maxSeats + 1) + seats;
+    if (blockPolynomials.has(key)) return blockPolynomials.get(key);
+    // The kth coefficient is C(students,k) × C(seats,k) × k!.
+    const choices = [1n];
+    for (let k = 1; k <= Math.min(students, seats); k++) {
+      choices[k] = choices[k - 1] * BigInt((students - k + 1) * (seats - k + 1)) / BigInt(k);
     }
+    blockPolynomials.set(key, choices);
+    return choices;
+  }
+
+  function countMatchings(students, seats, studentsLeft, seatsLeft) {
+    if (studentsLeft === 0) return 1n;
+    const blocks = [];
+    for (let group = 0; group < groups.length; group++) {
+      if (students[group] && seats[group]) blocks.push(students[group] * (maxSeats + 1) + seats[group]);
+    }
+    blocks.sort((a, b) => a - b);
+    const key = studentsLeft + '/' + seatsLeft + '/' + blocks.join(',');
+    const cached = matchingCounts.get(key);
+    if (cached !== undefined) return cached;
+
+    // Forbidden student/seat groups share neither rows nor columns.
+    // Multiply their rook polynomials, then use inclusion-exclusion for labeled seats.
+    let coefficients = [1n];
+    for (const block of blocks) {
+      const terms = forbiddenBlock(Math.floor(block / (maxSeats + 1)), block % (maxSeats + 1));
+      const combined = Array(coefficients.length + terms.length - 1).fill(0n);
+      for (let i = 0; i < coefficients.length; i++) {
+        for (let j = 0; j < terms.length; j++) combined[i + j] += coefficients[i] * terms[j];
+      }
+      coefficients = combined;
+    }
+    let total = 0n;
+    for (let used = 0; used < coefficients.length; used++) {
+      const count = coefficients[used] * factorial[seatsLeft - used];
+      total += used % 2 === 0 ? count : -count;
+    }
+    const count = total / factorial[seatsLeft - studentsLeft];
+    // Only counts are cached in page memory. No decisions or student data go here.
+    if (matchingCounts.size >= 20000) matchingCounts.clear();
+    matchingCounts.set(key, count);
+    return count;
+  }
+
+  function pickProgram(group, students, groupSeats, programSeats, studentsLeft, seatsLeft) {
+    const completions = groupSeats.map((available, target) => {
+      if (target === group || available === 0) return 0n;
+      groupSeats[target]--;
+      const count = countMatchings(students, groupSeats, studentsLeft, seatsLeft);
+      groupSeats[target]++;
+      return count;
+    });
+    // Each empty seat represents the same set of completions as other seats in its group.
+    const weights = programSeats.map((available, index) => BigInt(available) * completions[groupOfProgram[index]]);
+    const total = weights.reduce((sum, weight) => sum + weight, 0n);
+    if (total === 0n) throw new Error('중복 제한과 정원을 지키며 학급 전원을 배정할 수 없습니다.');
+    let ticket = bigIntegerBelow(total);
+    for (let index = 0; index < weights.length; index++) {
+      if (ticket < weights[index]) return index;
+      ticket -= weights[index];
+    }
+    throw new Error('2차 체험 자리를 선택할 수 없습니다.');
   }
 
   function secondRound(classroom, first) {
-    const studentsByGroup = new Map();
-    for (const student of first) {
-      const group = Settings.program(student.program).group;
-      if (!studentsByGroup.has(group)) studentsByGroup.set(group, []);
-      studentsByGroup.get(group).push(student);
-    }
-
-    const groups = shuffle(studentsByGroup.keys());
-    const programs = shuffle(Settings.programs);
-    const source = 0;
-    const programStart = groups.length + 1;
-    const sink = programStart + programs.length;
-    const graph = Array.from({ length: sink + 1 }, () => []);
-    function addEdge(from, to, capacity) {
-      const edge = { from, to, remaining: capacity };
-      const reverse = { from: to, to: from, remaining: 0, reverse: edge };
-      edge.reverse = reverse;
-      graph[from].push(edge);
-      graph[to].push(reverse);
-      return edge;
-    }
-
-    const allocations = groups.map((group, index) => {
-      const groupNode = index + 1;
-      const groupSize = studentsByGroup.get(group).length;
-      addEdge(source, groupNode, groupSize);
-      const edges = [];
-      programs.forEach((program, p) => {
-        if (program.group !== group) edges.push([program.id, addEdge(groupNode, programStart + p, groupSize)]);
-      });
-      return edges;
-    });
-    programs.forEach((program, p) => addEdge(programStart + p, sink, classroom.caps[program.id]));
-    if (maximumFlow(graph, source, sink) !== classroom.roster.length) {
-      throw new Error('중복 제한과 정원을 지키며 학급 전원을 배정할 수 없습니다.');
-    }
-
-    return groups.flatMap((group, index) => {
-      const candidates = allocations[index].flatMap(([program, edge]) => Array(edge.reverse.remaining).fill(program));
-      const slots = shuffle(candidates);
-      return shuffle(studentsByGroup.get(group)).map((student, i) => ({
-        key: student.key, number: student.number, program: slots[i]
-      }));
+    const studentsByGroup = groups.map(() => []);
+    for (const student of first) studentsByGroup[groupById.get(student.program)].push(student);
+    const students = studentsByGroup.map(list => list.length);
+    const programSeats = Settings.programs.map(program => classroom.caps[program.id]);
+    const groupSeats = groups.map(() => 0);
+    programSeats.forEach((seats, index) => { groupSeats[groupOfProgram[index]] += seats; });
+    let studentsLeft = first.length;
+    let seatsLeft = classroom.places;
+    return studentsByGroup.flatMap((list, group) => {
+      const selections = [];
+      for (let i = 0; i < list.length; i++) {
+        students[group]--;
+        studentsLeft--;
+        seatsLeft--;
+        const program = pickProgram(group, students, groupSeats, programSeats, studentsLeft, seatsLeft);
+        programSeats[program]--;
+        groupSeats[groupOfProgram[program]]--;
+        selections.push(Settings.programs[program].id);
+      }
+      const slots = shuffle(selections);
+      return shuffle(list).map(({ key, number }, index) => ({ key, number, program: slots[index] }));
     });
   }
 
